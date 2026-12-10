@@ -1,0 +1,39 @@
+---
+import { NAV, SITE } from '../consts';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const isActive = (href: string) => path.startsWith(href);
+---
+
+<header class="shell flex items-center justify-between gap-2 py-5 sm:py-6">
+  <a href="/" class="group flex items-center gap-2.5" aria-label={`${SITE.title}, home`}>
+    <span class="grid size-9 place-items-center rounded-full bg-fg font-display text-base text-bg transition-transform duration-300 group-hover:-rotate-12">CW</span>
+    <span class="hidden font-medium tracking-tight sm:inline">{SITE.title}</span>
+  </a>
+  <nav class="flex items-center gap-0.5 text-sm sm:gap-1">
+    {
+      NAV.map(({ href, label }) => (
+        <a
+          href={href}
+          aria-current={isActive(href) ? 'page' : undefined}
+          class="rounded-full px-2.5 py-1.5 text-muted sm:px-3 transition-colors hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:text-fg"
+        >
+          {label}
+        </a>
+      ))
+    }
+    <span class="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span>
+    <a
+      href="/search/"
+      aria-label="Search"
+      aria-current={isActive('/search/') ? 'page' : undefined}
+      class="hidden size-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg aria-[current=page]:text-fg sm:grid"
+    >
+      <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+      </svg>
+    </a>
+    <ThemeToggle />
+  </nav>
+</header>

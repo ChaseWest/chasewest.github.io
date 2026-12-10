@@ -1,0 +1,18 @@
+---
+import { SITE } from '../consts';
+
+interface Props {
+  date: Date;
+  style?: 'long' | 'short';
+}
+
+const { date, style = 'long' } = Astro.props;
+const text = date.toLocaleDateString(SITE.locale, {
+  year: 'numeric',
+  month: style === 'long' ? 'long' : 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<time datetime={date.toISOString()}>{text}</time>

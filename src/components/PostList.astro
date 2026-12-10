@@ -1,0 +1,51 @@
+---
+/** Posts as game listings: date block, title and dek, status chip. */
+import type { Post } from '../lib/posts';
+import { readingMinutes, slugifyTag } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+const now = Date.now();
+const day = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+const monthDay = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+function status(post: Post) {
+  if (post.data.draft) return { text: 'Draft', class: 'border-accent/40 text-accent' };
+  if (post.data.date.valueOf() > now) return { text: 'Scheduled', class: 'border-accent/40 text-accent' };
+  return { text: 'Final', class: 'border-border text-muted' };
+}
+---
+
+<ul class="divide-y divide-border border-y border-border">
+  {
+    posts.map((post) => {
+      const s = status(post);
+      return (
+        <li>
+          <a href={`/writing/${post.id}/`} class="group grid grid-cols-[4.75rem_1fr] gap-x-5 gap-y-3 py-6 sm:grid-cols-[6.5rem_1fr_auto] sm:items-center sm:gap-x-8">
+            <span class="row-span-2 border-r border-border pr-5 sm:row-span-1 sm:pr-8">
+              <span class="block font-score text-xs font-semibold uppercase tracking-[0.12em] text-muted">{day(post.data.date)}</span>
+              <span class="score block whitespace-nowrap text-xl uppercase leading-tight sm:text-2xl">{monthDay(post.data.date)}</span>
+            </span>
+            <span>
+              <span class="block font-display text-[1.75rem] leading-tight tracking-tight transition-colors group-hover:text-accent sm:text-3xl" transition:name={`title-${post.id}`}>
+                {post.data.title}
+              </span>
+              <span class="mt-1.5 block max-w-2xl text-[15px] text-muted">{post.data.description}</span>
+            </span>
+            <span class="flex flex-wrap items-center gap-2 font-score text-xs font-semibold uppercase tracking-[0.1em] sm:justify-end">
+              {post.data.tags.slice(0, 2).map((t) => (
+                <span class="rounded bg-surface-2 px-2 py-1 text-muted" data-tag={slugifyTag(t)}>{t}</span>
+              ))}
+              <span class="rounded bg-surface-2 px-2 py-1 text-muted">{readingMinutes(post.body)} min</span>
+              <span class:list={['rounded border px-2 py-[3px]', s.class]}>{s.text}</span>
+            </span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>

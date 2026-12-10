@@ -1,0 +1,37 @@
+---
+/** Career as a stat table: seasons, team, position, highlights, with a totals row. */
+import { career, currentSeason, teams } from '../data/career';
+---
+
+<div class="not-prose overflow-x-auto rounded-3xl border border-border bg-surface [&_a]:underline [&_a]:decoration-accent/60 [&_a]:underline-offset-2 [&_a:hover]:text-accent">
+  <table class="w-full min-w-[40rem] border-collapse text-left text-sm">
+    <thead>
+      <tr class="border-b border-border font-score text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+        <th scope="col" class="py-3 pl-6 pr-4 font-semibold">Season</th>
+        <th scope="col" class="px-4 py-3 font-semibold">Team</th>
+        <th scope="col" class="px-4 py-3 font-semibold">Pos</th>
+        <th scope="col" class="py-3 pl-4 pr-6 font-semibold">Highlights</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        career.map((row, i) => (
+          <tr class:list={['border-b border-border last:border-0', i === 0 && 'bg-accent/[0.07]']}>
+            <td class:list={['score whitespace-nowrap py-4 pl-6 pr-4 text-lg', i === 0 && 'text-accent']}>{row.seasons}</td>
+            <td class="whitespace-nowrap px-4 py-4 font-medium"><a href={row.teamHref} class="!no-underline">{row.team}</a></td>
+            <td class="px-4 py-4">{row.pos}</td>
+            <td class="py-4 pl-4 pr-6 text-muted" set:html={row.notes} />
+          </tr>
+        ))
+      }
+    </tbody>
+    <tfoot>
+      <tr class="border-t-2 border-border font-score text-sm font-semibold uppercase tracking-[0.08em]">
+        <th scope="row" class="py-3 pl-6 pr-4">Career</th>
+        <td class="score px-4 py-3">{teams} teams</td>
+        <td class="score px-4 py-3">{currentSeason} seasons</td>
+        <td class="py-3 pl-4 pr-6 text-muted">Since 2014</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>

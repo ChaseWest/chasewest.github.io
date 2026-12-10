@@ -1,0 +1,30 @@
+---
+import PostList from '../../../components/PostList.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getPublishedPosts, getTags, slugifyTag, type Post } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return getTags(posts).map(({ tag, slug }) => ({
+    params: { tag: slug },
+    props: { tag, posts: posts.filter((p) => p.data.tags.some((t) => slugifyTag(t) === slug)) },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: Post[];
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`Posts tagged ${tag}`}>
+  <section class="pt-10 sm:pt-14 lg:pt-16">
+    <a href="/writing/" class="eyebrow hover:text-fg">← All writing</a>
+    <h1 class="mt-5 font-display text-5xl tracking-tight sm:text-7xl">#{tag}</h1>
+    <div class="mt-10">
+      <PostList posts={posts} />
+    </div>
+  </section>
+</BaseLayout>

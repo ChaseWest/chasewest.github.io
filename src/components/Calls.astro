@@ -1,0 +1,53 @@
+---
+/** Prediction cards: a question, my YES probability as a bar, and status. */
+import { calls } from '../data/calls';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+  limit?: number;
+}
+const { limit = 3 } = Astro.props;
+const shown = calls.slice(0, limit);
+---
+
+{
+  shown.length > 0 && (
+    <ul class="grid gap-4 md:grid-cols-3">
+      {shown.map((c) => (
+        <li class="flex flex-col rounded-3xl border border-border bg-surface p-6">
+          <div class="flex items-center justify-between font-score text-xs font-semibold uppercase tracking-[0.12em]">
+            <span class="text-muted">{c.topic}</span>
+            {c.result ? (
+              <span class:list={['rounded px-1.5 py-0.5', c.result === 'yes' ? 'bg-up/12 text-up' : 'bg-down/12 text-down']}>
+                Resolved {c.result === 'yes' ? 'Yes ✓' : 'No ✗'}
+              </span>
+            ) : (
+              <span class="flex items-center gap-1.5 text-fg">
+                <span class="live-dot" /> Open
+              </span>
+            )}
+          </div>
+          <p class="mt-4 font-display text-[1.6rem] leading-snug">{c.question}</p>
+          <div class="mt-auto pt-6">
+            <div class="flex items-end justify-between">
+              <span class="score text-4xl leading-none">
+                {c.yes}
+                <span class="text-xl text-muted">%</span>
+              </span>
+              <span class="font-score text-xs font-semibold uppercase tracking-[0.12em] text-muted">chance yes</span>
+            </div>
+            <div class="mt-3 flex h-2 overflow-hidden rounded-full bg-down/25" role="img" aria-label={`${c.yes}% yes, ${100 - c.yes}% no`}>
+              <span class="h-full rounded-full bg-up" style={`width: ${c.yes}%`} />
+            </div>
+            <div class="mt-3 space-y-1 font-score text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+              <p class="flex justify-between"><span class="text-up">Yes {c.yes}¢</span><span class="text-down">No {100 - c.yes}¢</span></p>
+              <p>
+                Called <FormattedDate date={new Date(c.made)} style="short" /> · {c.resolves}
+              </p>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
