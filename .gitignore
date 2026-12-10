@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# astro and vite caches (kept out of node_modules)
+.cache/

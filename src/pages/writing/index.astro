@@ -1,0 +1,48 @@
+---
+import PostList from '../../components/PostList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedPosts, getTags } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+const tags = getTags(posts);
+---
+
+<BaseLayout title="Writing" description="Posts about leading mobile and web teams, React Native and Expo, and using AI on a real engineering team.">
+  <section class="pt-10 sm:pt-14 lg:pt-16">
+        <h1 class="rise max-w-3xl font-display text-6xl leading-[0.98] tracking-[-0.02em] sm:text-7xl lg:text-8xl">Writing</h1>
+    <p class="rise mt-5 max-w-xl text-lg leading-relaxed text-muted" style="--d: 160ms">
+      Posts about leading mobile and web teams, React Native and Expo, and using AI on a real engineering team. I aim for about one a week.
+      <a class="text-fg underline decoration-accent underline-offset-4 hover:text-accent" href="/rss.xml">Subscribe by RSS</a>
+      or <a class="text-fg underline decoration-accent underline-offset-4 hover:text-accent" href="/search/">search</a>.
+    </p>
+
+    {
+      tags.length > 0 && (
+        <ul class="mt-8 flex flex-wrap gap-2">
+          {tags.map(({ tag, slug, count }) => (
+            <li>
+              <a href={`/writing/tags/${slug}/`} class="inline-flex items-center gap-2 rounded border border-border px-2.5 py-1 font-score text-[13px] font-semibold uppercase tracking-[0.08em] text-muted transition-colors hover:border-accent hover:text-fg">
+                {tag} <span class="font-mono text-xs">{count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    <div class="mt-10">
+      {
+        posts.length > 0 ? (
+          <PostList posts={posts} />
+        ) : (
+          <div class="rounded-[2rem] border border-dashed border-border px-6 py-24 text-center">
+            <p class="font-display text-4xl">No posts yet.</p>
+            <p class="mt-2 text-muted">
+              Follow along by <a class="underline decoration-accent underline-offset-4 hover:text-accent" href="/rss.xml">RSS</a>.
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
