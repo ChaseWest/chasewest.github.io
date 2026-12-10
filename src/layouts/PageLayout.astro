@@ -1,0 +1,52 @@
+---
+/**
+ * Layout for the markdown pages (Now, Uses, About). Used through the
+ * `layout` frontmatter key, so props arrive as `frontmatter`.
+ */
+import FormattedDate from '../components/FormattedDate.astro';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    description?: string;
+    eyebrow?: string;
+    updated?: string;
+    live?: boolean;
+  };
+}
+
+const { title, description, eyebrow, updated, live } = Astro.props.frontmatter;
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="pt-10 sm:pt-14 lg:pt-16" data-pagefind-body>
+    <header class="border-b border-border pb-10 sm:pb-12">
+      {eyebrow && <p class="eyebrow rise flex items-center gap-3">{live ? <span class="live-dot" /> : <span class="h-px w-8 bg-accent" />} {eyebrow}</p>}
+      <h1 class="rise mt-5 font-display text-6xl leading-[0.95] tracking-[-0.02em] sm:text-7xl lg:text-8xl" style="--d: 80ms">{title}</h1>
+      {description && <p class="rise mt-5 max-w-2xl text-lg leading-relaxed text-muted" style="--d: 160ms">{description}</p>}
+    </header>
+
+    <div class="mt-10 grid gap-8 sm:mt-14 lg:grid-cols-[11rem_minmax(0,44rem)] lg:gap-16">
+      <aside class="lg:pt-3" data-pagefind-ignore>
+        <div class="flex gap-10 lg:sticky lg:top-10 lg:flex-col lg:gap-6">
+          {
+            updated && (
+              <div>
+                <p class="eyebrow">Updated</p>
+                <p class="mt-2 text-sm"><FormattedDate date={new Date(updated)} /></p>
+              </div>
+            )
+          }
+          <div>
+            <p class="eyebrow">Written by</p>
+            <p class="mt-2 text-sm">Chase West</p>
+          </div>
+        </div>
+      </aside>
+      <div class="prose-site">
+        <slot />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
