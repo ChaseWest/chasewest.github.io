@@ -2,10 +2,12 @@
 import CareerTable from '../components/CareerTable.astro';
 import PostList from '../components/PostList.astro';
 import Scorebug from '../components/Scorebug.astro';
+import Ticker, { type TickerSegment } from '../components/Ticker.astro';
+import AppStandings from '../components/viz/AppStandings.astro';
+import CareerTimeline from '../components/viz/CareerTimeline.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { Image } from 'astro:assets';
 import { LINKS, PRODUCTS } from '../consts';
-import { appGroups } from '../data/apps';
 import { getApps } from '../lib/appstore';
 import { getPublishedPosts } from '../lib/posts';
 import { getProjects, statusLabel } from '../lib/playground';
@@ -15,13 +17,21 @@ const posts = allPosts.slice(0, 4);
 /** The published post an app card links to, if it has one. */
 const postFor = (id?: string) => (id ? allPosts.find((p) => p.id === id) : undefined);
 
-const projects = (await getProjects()).slice(0, 3);
+const allProjects = await getProjects();
+const projects = allProjects.slice(0, 3);
 
 const allApps = await getApps();
 const featured = allApps.filter((a) => a.featured);
-const grouped = appGroups
-  .map((group) => ({ group, apps: allApps.filter((a) => !a.featured && a.group === group) }))
-  .filter((g) => g.apps.length > 0);
+
+// The ticker under the hero: latest writing, every app's rating, the Playground.
+const ticker: TickerSegment[] = [
+  { label: 'Writing', items: posts.slice(0, 2).map((p) => ({ text: p.data.title, href: `/writing/${p.id}/` })) },
+  {
+    label: 'App Store',
+    items: [...allApps].sort((a, b) => b.rating - a.rating || b.count - a.count).map((a) => ({ text: a.name, href: a.iosUrl, meta: `${a.stars}★` })),
+  },
+  { label: 'Playground', items: allProjects.slice(0, 6).map((p) => ({ text: p.data.title, href: `/playground/${p.id}/`, meta: statusLabel[p.data.status].toUpperCase() })) },
+];
 
 const link = 'underline decoration-border underline-offset-4 transition hover:text-fg hover:decoration-accent';
 const store = 'inline-flex items-center rounded-full border border-border px-3 py-1 text-sm transition hover:border-fg';
@@ -29,18 +39,16 @@ const store = 'inline-flex items-center rounded-full border border-border px-3 p
 
 <BaseLayout>
   <!-- Hero -->
-  <section class="relative grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1fr_24rem] lg:gap-16 lg:pb-20 lg:pt-20">
+  <section class="relative grid items-center gap-12 pb-12 pt-12 sm:pt-16 lg:grid-cols-[1fr_24rem] lg:gap-16 lg:pb-14 lg:pt-20">
     <div aria-hidden="true" class="pointer-events-none absolute -left-40 -top-56 -z-10 size-[38rem] rounded-full bg-accent opacity-[0.09] blur-[140px]"></div>
     <div>
       <h1 class="rise text-balance font-display text-5xl leading-[1] tracking-[-0.02em] sm:text-6xl lg:text-7xl">
         I lead engineering for sports betting and media brands.
       </h1>
       <p class="rise mt-6 max-w-xl text-lg leading-relaxed text-muted" style="--d: 120ms">
-        I'm Director of Betting Services at <a class={link} href={PRODUCTS.betterCollective}>Better Collective</a>, where I've been since 2018, when we were still Action Network. I lead engineering for 30+ consumer products, from planning to production, including{' '}
-        <a class={link} href={PRODUCTS.actionNetwork}>Action Network</a> and{' '}
-        <a class={link} href={PRODUCTS.playbookIos}>Playbook</a> in the US and{' '}
-        <a class={link} href={PRODUCTS.tipsbladet}>Tipsbladet</a> and{' '}
-        <a class={link} href={PRODUCTS.soccerNews}>SoccerNews</a> in Europe. Before that I built fantasy sports at Yahoo.
+        Director of Betting Services at <a class={link} href={PRODUCTS.betterCollective}>Better Collective</a>, leading engineering for 30+ products, from{' '}
+        <a class={link} href={PRODUCTS.actionNetwork}>Action Network</a> and <a class={link} href={PRODUCTS.playbookIos}>Playbook</a> in the US to{' '}
+        <a class={link} href={PRODUCTS.tipsbladet}>Tipsbladet</a> and <a class={link} href={PRODUCTS.soccerNews}>SoccerNews</a> in Europe.
       </p>
       <div class="rise mt-8 flex flex-wrap items-center gap-3" style="--d: 200ms">
         <a href="/about/" class="group inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 font-medium text-bg transition hover:gap-3">
@@ -55,8 +63,10 @@ const store = 'inline-flex items-center rounded-full border border-border px-3 p
     </div>
   </section>
 
+  <Ticker segments={ticker} />
+
   <!-- Apps -->
-  <section class="pt-8 lg:pt-12">
+  <section class="pt-16 lg:pt-20">
     <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <h2 class="font-display text-4xl tracking-tight sm:text-5xl">Apps</h2>
       <p class="max-w-md text-sm text-muted">The apps my teams build and run, plus the one I worked on at Yahoo. Ratings come from the App Store and refresh every day.</p>
@@ -96,45 +106,13 @@ const store = 'inline-flex items-center rounded-full border border-border px-3 p
       }
     </ul>
 
-    {
-      grouped.map(({ group, apps }) => (
-        <div class="mt-10">
-          <h3 class="eyebrow text-muted">{group}</h3>
-          <ul class="mt-4 grid gap-x-8 border-t border-border sm:grid-cols-2 lg:grid-cols-3">
-            {apps.map((app) => (
-              <li class="flex gap-4 border-b border-border py-5">
-                {app.icon ? (
-                  <Image src={app.icon} alt="" width={44} height={44} class="size-11 shrink-0 rounded-[11px] border border-border" />
-                ) : (
-                  <span class="grid size-11 shrink-0 place-items-center rounded-[11px] bg-surface font-score font-bold">{app.name[0]}</span>
-                )}
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-baseline justify-between gap-3">
-                    <p class="truncate font-medium">
-                      {app.site ? <a href={app.site} class="hover:text-accent">{app.name}</a> : app.name}
-                    </p>
-                    <a href={app.iosUrl} class="score shrink-0 text-lg leading-none hover:text-accent" title={`${app.stars} from ${app.ratings} App Store ratings`}>
-                      {app.stars}<span class="text-sm text-accent">★</span>
-                      <span class="ml-1 font-score text-xs font-semibold tracking-[0.06em] text-muted">{app.ratings}</span>
-                    </a>
-                  </div>
-                  <p class="mt-1 text-sm leading-snug text-muted">{app.blurb}</p>
-                  {postFor(app.post) && (
-                    <p class="mt-1 text-sm">
-                      <a class={link} href={`/writing/${app.post}/`}>{postFor(app.post)!.data.title}</a>
-                    </p>
-                  )}
-                  <p class="mt-2 flex gap-3 font-score text-xs font-semibold uppercase tracking-[0.1em] text-muted">
-                    <a href={app.iosUrl} class="hover:text-fg">App Store</a>
-                    {app.androidUrl && <a href={app.androidUrl} class="hover:text-fg">Google Play</a>}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))
-    }
+    <div class="mt-12 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <h3 class="eyebrow">Standings</h3>
+      <p class="text-sm text-muted">Every app, ranked by its App Store rating today.</p>
+    </div>
+    <div class="mt-4">
+      <AppStandings apps={allApps} />
+    </div>
   </section>
 
   <!-- Writing -->
@@ -181,6 +159,7 @@ const store = 'inline-flex items-center rounded-full border border-border px-3 p
         <h2 class="font-display text-4xl tracking-tight">Career</h2>
         <a href="/resume/" class="font-score text-sm font-semibold uppercase tracking-[0.1em] text-muted transition hover:text-fg">Full resume →</a>
       </div>
+      <CareerTimeline class="mb-6 rounded-3xl border border-border bg-surface p-5" />
       <CareerTable />
     </div>
   </section>

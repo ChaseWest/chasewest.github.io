@@ -1,5 +1,8 @@
 ---
-/** Broadcast-style score bug: the home page's identity card. */
+/**
+ * Broadcast-style score bug: the home page's identity card. The season and week
+ * are worked out at build time, and the site rebuilds daily, so they stay current.
+ */
 import { PRODUCTS } from '../consts';
 import { career, currentSeason, statLine as baseStats } from '../data/career';
 import { getApps } from '../lib/appstore';
@@ -9,6 +12,16 @@ const an = (await getApps()).find((a) => a.name === 'Action Network')!;
 const statLine = baseStats.map((s) =>
   s.abbr === 'RTG' ? { ...s, value: an.stars, label: `Action Network on the App Store, ${an.ratings} ratings`, href: an.iosUrl } : s,
 );
+
+/** ISO week number of today. */
+function isoWeek(d: Date): number {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t.getTime() - yearStart.getTime()) / 86_400_000 + 1) / 7);
+}
+const week = isoWeek(new Date());
 ---
 
 <aside class="overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_30px_80px_-40px_rgba(0,0,0,0.6)]" aria-label="Career at a glance">
@@ -16,17 +29,20 @@ const statLine = baseStats.map((s) =>
     <span class="flex items-center gap-2 font-score text-sm font-bold uppercase tracking-[0.12em]">
       <span class="live-dot"></span> Live
     </span>
-    <span class="score text-sm uppercase tracking-[0.08em]">Season {currentSeason}</span>
+    <span class="score text-sm uppercase tracking-[0.08em]">Season {currentSeason} · Wk {week}</span>
   </div>
 
-  <div class="flex items-start justify-between gap-4 px-6 pb-5 pt-6">
-    <div>
+  <div class="flex items-center justify-between gap-4 px-6 pb-5 pt-5">
+    <div class="min-w-0">
       <p class="font-score text-3xl font-bold uppercase leading-none tracking-[0.02em]">Chase West</p>
-      <p class="mt-2 text-sm text-muted">
-        {current.pos}, <a href={PRODUCTS.betterCollective} class="hover:text-fg">{current.team}</a>
-      </p>
+      <p class="mt-2 truncate text-sm text-muted">{current.pos}</p>
     </div>
-    <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-accent font-display text-xl text-accent-fg">CW</span>
+    <a
+      href={PRODUCTS.betterCollective}
+      class="shrink-0 rounded-md bg-accent px-2.5 py-1.5 font-score text-sm font-bold uppercase tracking-[0.1em] text-accent-fg transition hover:opacity-90"
+      title={current.team}
+      aria-label={current.team}>BC</a
+    >
   </div>
 
   <dl class="grid grid-cols-4 border-y border-border">
@@ -42,7 +58,7 @@ const statLine = baseStats.map((s) =>
     }
   </dl>
 
-  <p class="px-6 py-3.5 text-xs text-muted">
-    RTG is Action Network on the <a href={statLine[2].href} class="underline decoration-border underline-offset-2 hover:text-fg">App Store</a>. CF% is crash-free sessions.
+  <p class="px-6 py-3 font-score text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+    RTG <a href={statLine[2].href} class="underline decoration-border underline-offset-2 hover:text-fg">App Store</a> · CF% crash-free sessions
   </p>
 </aside>

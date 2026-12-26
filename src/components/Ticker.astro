@@ -1,0 +1,70 @@
+---
+/**
+ * A broadcast-style ticker that crawls under the home hero. Content is rendered
+ * twice and shifted by half (the `marquee` utility); the copy is hidden from
+ * screen readers and the keyboard. It pauses on hover and focus, and sits still
+ * (scrollable) for anyone who prefers reduced motion.
+ */
+export interface TickerSegment {
+  label: string;
+  items: { text: string; href?: string; meta?: string }[];
+}
+interface Props {
+  segments: TickerSegment[];
+}
+const { segments } = Astro.props;
+// Roughly constant reading speed, whatever the length.
+const chars = segments.reduce((n, s) => n + s.label.length + s.items.reduce((m, i) => m + i.text.length + (i.meta?.length ?? 0) + 4, 0), 0);
+const duration = Math.max(30, Math.round(chars / 9));
+---
+
+<section class="ticker rise mt-2 flex overflow-hidden rounded-2xl border border-border bg-surface" style="--d: 260ms" aria-label="Latest updates">
+  <div class="flex shrink-0 items-center gap-2 bg-fg px-4 py-2.5 font-score text-xs font-bold uppercase tracking-[0.14em] text-bg">
+    <span class="live-dot"></span> Latest
+  </div>
+  <div class="ticker-viewport relative min-w-0 flex-1 overflow-hidden">
+    <div class="marquee flex w-max" style={`--marquee-duration: ${duration}s`}>
+      {
+        [0, 1].map((copy) => (
+          <ul class="flex shrink-0 items-center" aria-hidden={copy === 1 ? 'true' : undefined}>
+            {segments.map((seg) => (
+              <li class="flex items-center gap-3 whitespace-nowrap py-2.5 pl-6 pr-2">
+                <span class="font-score text-xs font-bold uppercase tracking-[0.14em] text-accent">{seg.label}</span>
+                {seg.items.map((item, i) => (
+                  <span class="flex items-center gap-3 text-sm">
+                    {i > 0 && <span class="text-border" aria-hidden="true">|</span>}
+                    {item.href ? (
+                      <a href={item.href} class="hover:text-accent" tabindex={copy === 1 ? -1 : undefined}>{item.text}</a>
+                    ) : (
+                      <span>{item.text}</span>
+                    )}
+                    {item.meta && <span class="score text-muted">{item.meta}</span>}
+                  </span>
+                ))}
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .ticker:hover .marquee,
+  .ticker:focus-within .marquee {
+    animation-play-state: paused;
+  }
+  .ticker-viewport {
+    mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-viewport {
+      overflow-x: auto;
+      mask-image: none;
+    }
+    .ticker .marquee > ul[aria-hidden] {
+      display: none;
+    }
+  }
+</style>

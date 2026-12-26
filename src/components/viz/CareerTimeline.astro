@@ -1,0 +1,82 @@
+---
+/**
+ * Career by team, like a player's career by club: one row per team, oldest at the
+ * top, a bar per role so promotions show as joined segments. Built from
+ * src/data/career.ts. HTML rather than SVG so the labels stay readable on phones.
+ */
+import { career, firstYear } from '../../data/career';
+
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+
+const now = new Date();
+const nowYear = now.getFullYear() + now.getMonth() / 12;
+const end = Math.ceil(nowYear);
+const span = end - firstYear;
+
+/** '2018–21' -> [2018, 2021]; '2026–' -> [2026, now]. */
+function parse(seasons: string): [number, number] {
+  const [a, b] = seasons.split('–');
+  const start = Number(a);
+  if (!b) return [start, nowYear];
+  return [start, b.length === 2 ? Number(String(start).slice(0, 2) + b) : Number(b)];
+}
+
+const roles = [...career].reverse().map((c) => {
+  const [from, to] = parse(c.seasons);
+  return { ...c, from, to, current: c.seasons.endsWith('–') };
+});
+const teams: { team: string; href: string; roles: typeof roles }[] = [];
+for (const r of roles) {
+  const row = teams.find((t) => t.team === r.team);
+  if (row) row.roles.push(r);
+  else teams.push({ team: r.team, href: r.teamHref, roles: [r] });
+}
+/** Shorter row labels so they fit on phones. */
+const short: Record<string, string> = { 'University of Kentucky': 'Univ. of Kentucky' };
+const pct = (y: number) => ((y - firstYear) / span) * 100;
+const ticks: number[] = [];
+for (let y = Math.ceil(firstYear / 5) * 5; y <= end; y += 5) ticks.push(y);
+const years = (r: (typeof roles)[number]) => (r.current ? `${r.from} to now` : `${r.from} to ${r.to}`);
+---
+
+<figure class:list={['career-tl', cls]} aria-label="Career by team, 2007 to now">
+  <ol class="space-y-2.5">
+    {
+      teams.map((t) => (
+        <li class="grid grid-cols-[8.5rem_1fr] items-center gap-3 sm:grid-cols-[10rem_1fr]">
+          <a href={t.href} class="truncate text-sm hover:text-accent" title={t.team}>{short[t.team] ?? t.team}</a>
+          <div class="relative h-5">
+            {ticks.map((y) => (
+              <span class="absolute inset-y-0 w-px bg-border" style={`left:${pct(y)}%`} aria-hidden="true" />
+            ))}
+            {t.roles.map((r) => (
+              <span
+                class:list={['absolute inset-y-0.5 rounded-[4px] bg-accent', !r.current && 'opacity-80']}
+                style={`left:${pct(r.from)}%; width:calc(${pct(r.to) - pct(r.from)}% - 2px)`}
+                data-tip={`${r.team}: ${r.pos}, ${years(r)}`}
+                tabindex="0"
+                aria-label={`${r.pos}, ${years(r)}`}
+              >
+                {r.current && <span class="live-dot absolute -right-1 top-1/2 -translate-y-1/2" />}
+              </span>
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="mt-2 grid grid-cols-[8.5rem_1fr] gap-3 sm:grid-cols-[10rem_1fr]" aria-hidden="true">
+    <span></span>
+    <div class="relative h-4">
+      {ticks.map((y) => <span class="score absolute -translate-x-1/2 text-[11px] text-muted" style={`left:${pct(y)}%`}>{y}</span>)}
+    </div>
+  </div>
+</figure>
+
+<script>
+  import { initVizTooltips } from '../../lib/viz-tooltip';
+  initVizTooltips();
+</script>

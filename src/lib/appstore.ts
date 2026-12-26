@@ -7,6 +7,10 @@ export interface ResolvedApp extends AppEntry {
   stars: string;
   /** Display count, e.g. "40K+". */
   ratings: string;
+  /** The raw average rating, for charts. */
+  rating: number;
+  /** The raw review count, for sorting only; never shown exactly. */
+  count: number;
   icon?: string;
   /** True when the rating came from the App Store at build time. */
   live: boolean;
@@ -57,6 +61,8 @@ export function getApps(): Promise<ResolvedApp[]> {
         androidUrl: app.android && `https://play.google.com/store/apps/details?id=${app.android}`,
         stars: rating.toFixed(1),
         ratings: formatCount(count),
+        rating,
+        count,
         icon: hit?.artworkUrl512 ?? hit?.artworkUrl100,
         live,
       };

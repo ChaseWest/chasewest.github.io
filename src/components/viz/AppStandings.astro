@@ -1,0 +1,86 @@
+---
+/**
+ * App Store standings: every app, ranked by its current rating, as a table with a
+ * dot plot column. Ratings sit in a narrow band (4.3 to 4.9), so the dot axis
+ * starts at 4.0; dots, not bars, because the axis doesn't start at zero.
+ * Review volume is shown rounded ("41K+"), never exact.
+ */
+import { Image } from 'astro:assets';
+import type { ResolvedApp } from '../../lib/appstore';
+
+interface Props {
+  apps: ResolvedApp[];
+}
+const { apps } = Astro.props;
+
+const ranked = [...apps].sort((a, b) => b.rating - a.rating || b.count - a.count);
+const lo = Math.min(4, Math.floor(Math.min(...ranked.map((a) => a.rating)) * 2) / 2);
+const hi = 5;
+const pct = (r: number) => ((r - lo) / (hi - lo)) * 100;
+const grid = [lo, (lo + hi) / 2, hi];
+---
+
+<figure class="app-standings overflow-hidden rounded-3xl border border-border">
+  <table class="w-full text-sm">
+    <caption class="sr-only">App Store ratings for every app, highest first</caption>
+    <thead>
+      <tr class="border-b border-border bg-surface text-left font-score text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+        <th scope="col" class="w-10 py-3 pl-5 pr-2 text-right">#</th>
+        <th scope="col" class="py-3 pr-4">App</th>
+        <th scope="col" class="hidden w-[38%] py-3 pr-4 md:table-cell">
+          <div class="relative h-4" aria-hidden="true">
+            {grid.map((g) => <span class="absolute -translate-x-1/2" style={`left:${pct(g)}%`}>{g.toFixed(1)}</span>)}
+          </div>
+        </th>
+        <th scope="col" class="py-3 pr-4 text-right">Rating</th>
+        <th scope="col" class="hidden py-3 pr-5 text-right sm:table-cell">Reviews</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        ranked.map((app, i) => (
+          <tr class="border-b border-border last:border-b-0">
+            <td class="score py-3 pl-5 pr-2 text-right text-muted">{i + 1}</td>
+            <td class="py-3 pr-4">
+              <div class="flex items-center gap-3">
+                {app.icon ? (
+                  <Image src={app.icon} alt="" width={32} height={32} class="size-8 shrink-0 rounded-[8px] border border-border" />
+                ) : (
+                  <span class="grid size-8 shrink-0 place-items-center rounded-[8px] bg-surface font-score font-bold">{app.name[0]}</span>
+                )}
+                <div class="min-w-0">
+                  <a href={app.site ?? app.iosUrl} class:list={['block truncate hover:text-accent', app.featured && 'font-semibold']} data-tip={app.blurb}>{app.name}</a>
+                  <span class="font-score text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+                    {app.group}
+                    <span class="mx-1">·</span>
+                    <a href={app.iosUrl} class="hover:text-fg">App Store</a>
+                    {app.androidUrl && <><span class="mx-1">·</span><a href={app.androidUrl} class="hover:text-fg">Google Play</a></>}
+                  </span>
+                </div>
+              </div>
+            </td>
+            <td class="hidden py-3 pr-4 md:table-cell">
+              <div class="relative h-5">
+                {grid.map((g) => <span class="absolute inset-y-0 w-px bg-border" style={`left:${pct(g)}%`} aria-hidden="true" />)}
+                <span
+                  class="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent ring-2 ring-[var(--bg)]"
+                  style={`left:${pct(app.rating)}%`}
+                  data-tip={`${app.name}: ${app.rating.toFixed(2)} from ${app.ratings} App Store ratings`}
+                />
+              </div>
+            </td>
+            <td class="score py-3 pr-4 text-right text-lg">
+              {app.stars}<span class="text-sm text-accent">★</span>
+            </td>
+            <td class="score hidden py-3 pr-5 text-right text-muted sm:table-cell">{app.ratings}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</figure>
+
+<script>
+  import { initVizTooltips } from '../../lib/viz-tooltip';
+  initVizTooltips();
+</script>
