@@ -1,6 +1,6 @@
 ---
 /** Career as a stat table: seasons, team, position, highlights, with a totals row. */
-import { career, currentSeason, teams } from '../data/career';
+import { career, currentSeason, firstYear, teams } from '../data/career';
 ---
 
 <div class="not-prose overflow-x-auto rounded-3xl border border-border bg-surface [&_a]:underline [&_a]:decoration-accent/60 [&_a]:underline-offset-2 [&_a:hover]:text-accent">
@@ -30,7 +30,7 @@ import { career, currentSeason, teams } from '../data/career';
         <th scope="row" class="py-3 pl-6 pr-4">Career</th>
         <td class="score px-4 py-3">{teams} teams</td>
         <td class="score px-4 py-3">{currentSeason} seasons</td>
-        <td class="py-3 pl-4 pr-6 text-muted">Since 2014</td>
+        <td class="py-3 pl-4 pr-6 text-muted">Since {firstYear}</td>
       </tr>
     </tfoot>
   </table>

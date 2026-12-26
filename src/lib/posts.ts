@@ -19,6 +19,15 @@ export async function getPublishedPosts(): Promise<Post[]> {
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
+/**
+ * How a post's date reads on the site. A post with `month` was written later
+ * about that month, so it shows only the month and year.
+ */
+export function postLabel(post: Post): { date: Date; precision: 'day' | 'month' } {
+  const { month, date } = post.data;
+  return month ? { date: new Date(`${month}-01T00:00:00Z`), precision: 'month' } : { date, precision: 'day' };
+}
+
 export function slugifyTag(tag: string): string {
   return tag
     .toLowerCase()

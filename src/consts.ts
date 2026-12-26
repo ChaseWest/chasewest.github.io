@@ -1,7 +1,7 @@
 export const SITE = {
   title: 'Chase West',
   description:
-    'Chase West leads mobile and web engineering for sports betting and media brands at Better Collective.',
+    'Chase West leads engineering for sports betting and media brands at Better Collective, from planning to production.',
   author: 'Chase West',
   locale: 'en-US',
 };
@@ -9,8 +9,7 @@ export const SITE = {
 export const LINKS = {
   github: 'https://github.com/ChaseWest',
   linkedin: 'https://www.linkedin.com/in/westchase/',
-  // TODO: add a public resume PDF at public/resume.pdf and set this to '/resume.pdf'.
-  resume: null as string | null,
+  resume: '/resume/',
 };
 
 /** Product and project links. All checked 2026-12-10. */
@@ -27,14 +26,10 @@ export const PRODUCTS = {
   scoresAndOdds: 'https://www.scoresandodds.com',
   yahooFantasy: 'https://football.fantasysports.yahoo.com',
   jockeyClub: 'https://www.jockeyclub.com',
+  intellisurvey: 'https://www.intellisurvey.com',
+  ukComm: 'https://ci.uky.edu',
   gifshot: 'https://www.npmjs.com/package/gifshot',
   cronshot: 'https://github.com/YahooArchive/cronshot',
-};
-
-/** Public store ratings, as shown on the App Store on 2026-12-10. */
-export const RATINGS = {
-  actionNetworkIos: { stars: '4.8', count: '40K+', href: PRODUCTS.actionNetworkIos },
-  playbookIos: { stars: '4.9', count: '800+', href: PRODUCTS.playbookIos },
 };
 
 export const NAV = [
@@ -42,4 +37,5 @@ export const NAV = [
   { href: '/now/', label: 'Now' },
   { href: '/uses/', label: 'Uses' },
   { href: '/about/', label: 'About' },
+  { href: '/resume/', label: 'Resume' },
 ];

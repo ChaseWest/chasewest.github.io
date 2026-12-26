@@ -1,9 +1,14 @@
 ---
 /** Broadcast-style score bug: the home page's identity card. */
 import { PRODUCTS } from '../consts';
-import { career, currentSeason, statLine } from '../data/career';
+import { career, currentSeason, statLine as baseStats } from '../data/career';
+import { getApps } from '../lib/appstore';
 
 const current = career[0];
+const an = (await getApps()).find((a) => a.name === 'Action Network')!;
+const statLine = baseStats.map((s) =>
+  s.abbr === 'RTG' ? { ...s, value: an.stars, label: `Action Network on the App Store, ${an.ratings} ratings`, href: an.iosUrl } : s,
+);
 ---
 
 <aside class="overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_30px_80px_-40px_rgba(0,0,0,0.6)]" aria-label="Career at a glance">

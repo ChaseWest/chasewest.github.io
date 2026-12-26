@@ -1,4 +1,4 @@
-import { PRODUCTS, RATINGS } from '../consts';
+import { PRODUCTS } from '../consts';
 
 /**
  * Career, newest first. Every number anywhere on the site must be public or a
@@ -19,14 +19,14 @@ export const career = [
     team: 'Better Collective',
     teamHref: PRODUCTS.betterCollective,
     pos: 'Director of Engineering',
-    notes: 'iOS Live Activities, over-the-air releases, one store account per platform',
+    notes: 'One React Native stack across brands, iOS Live Activities, over-the-air releases',
   },
   {
     seasons: '2021–24',
     team: 'Action Network',
     teamHref: PRODUCTS.actionNetwork,
     pos: 'Senior Engineering Manager',
-    notes: 'Rebuilt QA, CI/CD and release workflows; mentored engineers into senior roles',
+    notes: 'Acquired by Better Collective in 2021. Rebuilt QA, CI/CD and release workflows; mentored engineers into senior roles',
   },
   {
     seasons: '2018–21',
@@ -40,23 +40,44 @@ export const career = [
     team: 'Yahoo',
     teamHref: PRODUCTS.yahooFantasy,
     pos: 'Software Engineer',
-    notes: `${a(PRODUCTS.yahooFantasy, 'Yahoo Fantasy Sports')}, early React Native apps, co-authored ${a(PRODUCTS.gifshot, 'GifShot')}`,
+    notes: `The ${a(PRODUCTS.yahooFantasy, 'Yahoo Fantasy')} website, React Native in the apps for Survival and Pick’em, co-authored ${a(PRODUCTS.gifshot, 'GifShot')}`,
+  },
+  {
+    seasons: '2011–14',
+    team: 'The Jockey Club',
+    teamHref: PRODUCTS.jockeyClub,
+    pos: 'Software Engineer',
+    notes: 'Racing data systems for results, entries and wagering',
+  },
+  {
+    seasons: '2010–11',
+    team: 'IntelliSurvey',
+    teamHref: PRODUCTS.intellisurvey,
+    pos: 'Project Manager',
+    notes: 'Custom surveys for market research clients, including a car heatmap for J.D. Power',
+  },
+  {
+    seasons: '2007–10',
+    team: 'University of Kentucky',
+    teamHref: PRODUCTS.ukComm,
+    pos: 'IT and Development',
+    notes: 'IT for the Department of Communication, and Palm PDA software for research in South Africa',
   },
 ] as const;
 
-const firstYear = 2014;
+/** First job in tech: IT and development at the University of Kentucky. */
+export const firstYear = 2007;
 export const currentSeason = new Date().getFullYear() - firstYear + 1;
-export const teams = new Set(career.map((c) => c.team)).size;
+export const yearsInTech = new Date().getFullYear() - firstYear;
+/** Action Network became part of Better Collective in 2021: one team, not two. */
+const sameTeam: Record<string, string> = { 'Action Network': 'Better Collective' };
+export const teams = new Set(career.map((c) => sameTeam[c.team] ?? c.team)).size;
 
 /** Headline stat line, scoreboard style. `href` links the number to its public source. */
 export const statLine: { abbr: string; value: string; label: string; href?: string }[] = [
-  { abbr: 'YRS', value: '15+', label: 'Years in consumer tech' },
+  { abbr: 'YRS', value: String(yearsInTech), label: `Years in tech, since ${firstYear}` },
   { abbr: 'APPS', value: '30+', label: 'Consumer apps across our brands' },
-  {
-    abbr: 'RTG',
-    value: RATINGS.actionNetworkIos.stars,
-    label: `Action Network on the App Store, ${RATINGS.actionNetworkIos.count} ratings`,
-    href: RATINGS.actionNetworkIos.href,
-  },
+  // Value and link are filled from the App Store at build time (Scorebug.astro).
+  { abbr: 'RTG', value: '4.8', label: 'Action Network on the App Store' },
   { abbr: 'CF%', value: '99.9+', label: 'Crash-free sessions, Action Network' },
 ];
