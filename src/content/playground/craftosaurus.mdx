@@ -6,6 +6,16 @@ tags: [Expo, React Native Skia, Claude Code]
 order: 10
 ---
 
+import DinoIsland from '../../components/playground/DinoIsland.astro';
+
 It started as "Dino Island", a weekend project with my daughter: you draw a dinosaur, and it comes to life on an island. Each one has its own behavior. Plant eaters graze, meat eaters hunt, and the hunted run. They sleep, get sick and need looking after. There are six biomes to explore.
 
 It's an [Expo](https://expo.dev) app that draws everything with [React Native Skia](https://shopify.github.io/react-native-skia/). We decide together what the dinosaurs should do next, I write that up as a plan, and an AI agent does most of the building. She thinks of it as a game. I think of it as her first look at building software.
+
+## Try it
+
+This is a light version for the web. Draw a dinosaur, release it, and your drawing walks around the island. Day turns to night about once a minute, and the dinosaurs settle down to sleep. Tap one to make it hop.
+
+<DinoIsland />
+
+It runs in the browser with plain canvas drawing, no libraries. Nothing you draw is saved or sent anywhere: it's gone when you leave the page.
