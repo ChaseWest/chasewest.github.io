@@ -42,15 +42,15 @@ const store = 'inline-flex items-center rounded-full border border-border px-3 p
   <section class="relative grid items-center gap-12 pb-12 pt-12 sm:pt-16 lg:grid-cols-[1fr_24rem] lg:gap-16 lg:pb-14 lg:pt-20">
     <div aria-hidden="true" class="pointer-events-none absolute -left-40 -top-56 -z-10 size-[38rem] rounded-full bg-accent opacity-[0.09] blur-[140px]"></div>
     <div>
-      <h1 class="rise text-balance font-display text-5xl leading-[1] tracking-[-0.02em] sm:text-6xl lg:text-7xl">
+      <h1 class="rise text-balance font-display text-5xl leading-[1] tracking-[-0.02em] sm:text-6xl lg:text-[3.6rem]">
         I lead engineering for sports betting and media brands.
       </h1>
-      <p class="rise mt-6 max-w-xl text-lg leading-relaxed text-muted" style="--d: 120ms">
-        Director of Betting Services at <a class={link} href={PRODUCTS.betterCollective}>Better Collective</a>, leading engineering for 30+ products, from{' '}
-        <a class={link} href={PRODUCTS.actionNetwork}>Action Network</a> and <a class={link} href={PRODUCTS.playbookIos}>Playbook</a> in the US to{' '}
-        <a class={link} href={PRODUCTS.tipsbladet}>Tipsbladet</a> and <a class={link} href={PRODUCTS.soccerNews}>SoccerNews</a> in Europe.
+      <p class="rise mt-5 max-w-xl text-lg leading-relaxed text-muted" style="--d: 120ms">
+        Director of Betting Services at <a class={link} href={PRODUCTS.betterCollective}>Better Collective</a>, leading engineering for 30+ products like{' '}
+        <a class={link} href={PRODUCTS.actionNetwork}>Action Network</a>, <a class={link} href={PRODUCTS.playbookIos}>Playbook</a> and{' '}
+        <a class={link} href={PRODUCTS.tipsbladet}>Tipsbladet</a>.
       </p>
-      <div class="rise mt-8 flex flex-wrap items-center gap-3" style="--d: 200ms">
+      <div class="rise mt-7 flex flex-wrap items-center gap-3" style="--d: 200ms">
         <a href="/about/" class="group inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 font-medium text-bg transition hover:gap-3">
           More about me <span aria-hidden="true">→</span>
         </a>
@@ -135,32 +135,41 @@ const store = 'inline-flex items-center rounded-full border border-border px-3 p
     </div>
   </section>
 
-  <!-- Playground + Career -->
-  <section class="grid gap-5 pt-20 lg:grid-cols-[minmax(0,22rem)_1fr] lg:items-start lg:pt-24">
-    <a href="/playground/" class="group flex flex-col rounded-3xl bg-accent p-7 text-accent-fg transition duration-300 hover:-translate-y-1">
-      <div class="font-score text-xs font-semibold uppercase tracking-[0.12em]">
-        <span>Playground</span>
-      </div>
-      <dl class="mt-6 space-y-5">
-        {
-          projects.map((p) => (
-            <div>
-              <dt class="font-score text-xs font-semibold uppercase tracking-[0.12em] opacity-75">{statusLabel[p.data.status]}</dt>
-              <dd class="mt-1 font-display text-[1.45rem] leading-snug">{p.data.title}</dd>
-            </div>
-          ))
-        }
-      </dl>
-      <p class="mt-8 text-sm font-medium">What I'm building for fun <span class="inline-block transition-transform group-hover:translate-x-1">→</span></p>
-    </a>
-
-    <div class="min-w-0">
-      <div class="mb-5 flex items-end justify-between">
-        <h2 class="font-display text-4xl tracking-tight">Career</h2>
-        <a href="/resume/" class="font-score text-sm font-semibold uppercase tracking-[0.1em] text-muted transition hover:text-fg">Full resume →</a>
-      </div>
-      <CareerTimeline class="mb-6 rounded-3xl border border-border bg-surface p-5" />
-      <CareerTable />
+  <!-- Playground -->
+  <section class="pt-20 lg:pt-24">
+    <div class="flex items-end justify-between gap-6">
+      <h2 class="font-display text-4xl tracking-tight sm:text-5xl">Playground</h2>
+      <a href="/playground/" class="shrink-0 font-score text-sm font-semibold uppercase tracking-[0.1em] text-muted transition hover:text-fg">All projects →</a>
     </div>
+    <p class="mt-3 max-w-xl text-muted">What I build for fun, outside work.</p>
+    <ul class="mt-8 grid gap-5 md:grid-cols-3">
+      {
+        projects.map((p) => (
+          <li>
+            <a href={`/playground/${p.id}/`} class="group flex h-full flex-col rounded-3xl border border-border bg-surface p-6 transition hover:border-accent">
+              <span class:list={['inline-flex items-center gap-2 self-start font-score text-xs font-semibold uppercase tracking-[0.12em]', p.data.status === 'live' ? 'text-fg' : 'text-muted']}>
+                {p.data.status === 'live' && <span class="live-dot" aria-hidden="true"></span>}
+                {statusLabel[p.data.status]}
+              </span>
+              <h3 class="mt-3 font-display text-2xl leading-tight tracking-tight">{p.data.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{p.data.description}</p>
+              <span class="mt-auto pt-5 text-sm font-medium text-muted transition group-hover:text-fg">
+                Open <span class="inline-block transition-transform group-hover:translate-x-1">→</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Career -->
+  <section class="pt-20 lg:pt-24">
+    <div class="mb-8 flex items-end justify-between gap-6">
+      <h2 class="font-display text-4xl tracking-tight sm:text-5xl">Career</h2>
+      <a href="/resume/" class="shrink-0 font-score text-sm font-semibold uppercase tracking-[0.1em] text-muted transition hover:text-fg">Full resume →</a>
+    </div>
+    <CareerTimeline class="mb-6 rounded-3xl border border-border bg-surface p-5" />
+    <CareerTable />
   </section>
 </BaseLayout>
