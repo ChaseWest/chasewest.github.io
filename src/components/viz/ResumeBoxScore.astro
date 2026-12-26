@@ -1,15 +1,15 @@
 ---
 /**
- * Box score for the 2026 role: four small charts behind the bullets above them.
+ * Box score for the 2026 role: three small charts behind the bullets above them.
  * Every value is a "Use" row in the vault's career/resume/metrics note, and only
  * in the form cleared there: ratings, percentages and multiples, never counts.
  *   Google Play rating: 2.96 (Jan 2026), 2.93 (Jun 2026), 4.66 (Dec 27); the new app shipped Aug 31.
  *   BetSync links per month vs the May-Aug average: Sep ~39x, Oct ~23x, Nov ~17x, Dec ~14x on pace.
  *   AI co-authored share of merged PRs: Aug 29%, Oct-Dec 55%.
- *   New-install retention, Nov 1-14 cohort: day 1 31%, day 7 16%, day 30 8.1%.
  * One series per chart, so no legends: the title names it. "Before" bars are gray.
  */
-const W = 320;
+// About the width each chart gets in a row of three, so the text renders near its set size.
+const W = 240;
 const H = 160;
 const P = { l: 36, r: 10, t: 18, b: 24 };
 const iw = W - P.l - P.r;
@@ -93,7 +93,7 @@ const panels = [
     title: 'Sportsbook links',
     caption: 'Links each month as a multiple of the May to August average. December is on pace.',
     svg: bars({
-      cats: ['May–Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      cats: ['Before', 'Sep', 'Oct', 'Nov', 'Dec'],
       vals: [1, 39, 23, 17, 14],
       max: 40,
       ticks: [0, 20, 40],
@@ -120,39 +120,24 @@ const panels = [
     }),
     label: 'AI co-authored share of merged pull requests: 29% in August, 55% from October to December.',
   },
-  {
-    title: 'New installs still active',
-    caption: 'Share opening the app again, November 2026 installs.',
-    svg: bars({
-      cats: ['Day 1', 'Day 7', 'Day 30'],
-      vals: [31, 16, 8.1],
-      max: 40,
-      ticks: [0, 20, 40],
-      fmt: (v) => `${v}%`,
-      labels: [0, 1, 2],
-      tips: ['Day 1: 31%', 'Day 7: 16%', 'Day 30: 8.1%'],
-    }),
-    label: 'New-install retention: 31% on day 1, 16% on day 7, 8.1% on day 30.',
-  },
 ];
 
 const table: [string, string, string][] = [
   ['Google Play rating', 'January / June / December 2026', '3.0 / 2.9 / 4.7'],
   ['Sportsbook links vs pre-launch', 'Sep / Oct / Nov / Dec (pace)', '39x / 23x / 17x / 14x'],
   ['AI co-authored merged PRs', 'August / October to December', '29% / 55%'],
-  ['New installs still active', 'Day 1 / 7 / 30', '31% / 16% / 8.1%'],
 ];
 ---
 
 <figure class="boxscore mt-6 print:hidden" aria-label="Box score for this role">
   <p class="eyebrow">Box score, 2026</p>
-  <div class="mt-3 grid gap-3 sm:grid-cols-2">
+  <div class="mt-3 grid gap-3 md:grid-cols-3">
     {
       panels.map((p) => (
-        <div class="rounded-2xl border border-border bg-surface p-4">
+        <div class="flex flex-col rounded-2xl border border-border bg-surface p-4">
           <p class="text-sm font-semibold">{p.title}</p>
           <p class="mt-0.5 text-xs leading-snug text-muted">{p.caption}</p>
-          <svg viewBox={`0 0 ${W} ${H}`} class="mt-2 block w-full" role="img" aria-label={p.label} set:html={p.svg} />
+          <svg viewBox={`0 0 ${W} ${H}`} class="mt-auto block w-full max-w-[340px] pt-3 md:max-w-none" role="img" aria-label={p.label} set:html={p.svg} />
         </div>
       ))
     }

@@ -1,9 +1,31 @@
 ---
-/** Career as a stat table: seasons, team, position, highlights, with a totals row. */
+/**
+ * Career as a stat table: seasons, team, position, highlights, with a totals row.
+ * Below 640px the table would overflow, so phones get the same rows stacked.
+ */
 import { career, currentSeason, firstYear, teams } from '../data/career';
 ---
 
-<div class="not-prose overflow-x-auto rounded-3xl border border-border bg-surface [&_a]:underline [&_a]:decoration-accent/60 [&_a]:underline-offset-2 [&_a:hover]:text-accent">
+<ol class="not-prose divide-y divide-border rounded-3xl border border-border bg-surface text-sm sm:hidden [&_a]:underline [&_a]:decoration-accent/60 [&_a]:underline-offset-2 [&_a:hover]:text-accent" aria-label="Career">
+  {
+    career.map((row, i) => (
+      <li class:list={['px-5 py-4', i === 0 && 'bg-accent/[0.07] first:rounded-t-3xl']}>
+        <div class="flex items-baseline justify-between gap-4">
+          <a href={row.teamHref} class="font-medium !no-underline">{row.team}</a>
+          <span class:list={['score whitespace-nowrap text-base', i === 0 && 'text-accent']}>{row.seasons}</span>
+        </div>
+        <p class="mt-0.5 font-score text-xs font-semibold uppercase tracking-[0.1em] text-muted">{row.pos}</p>
+        <p class="mt-2 text-muted" set:html={row.notes} />
+      </li>
+    ))
+  }
+  <li class="flex justify-between gap-4 px-5 py-3 font-score text-xs font-semibold uppercase tracking-[0.08em]">
+    <span>{teams} teams · {currentSeason} seasons</span>
+    <span class="text-muted">Since {firstYear}</span>
+  </li>
+</ol>
+
+<div class="not-prose hidden overflow-x-auto rounded-3xl sm:block border border-border bg-surface [&_a]:underline [&_a]:decoration-accent/60 [&_a]:underline-offset-2 [&_a:hover]:text-accent">
   <table class="w-full min-w-[40rem] border-collapse text-left text-sm">
     <thead>
       <tr class="border-b border-border font-score text-xs font-semibold uppercase tracking-[0.12em] text-muted">

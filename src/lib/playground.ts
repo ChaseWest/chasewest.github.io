@@ -16,3 +16,6 @@ export const statusLabel: Record<Project['data']['status'], string> = {
   live: 'Live',
   shelved: 'Shelved',
 };
+
+/** A project with an in-page demo is an .mdx entry (it imports its component). */
+export const hasDemo = (p: Project) => p.filePath?.endsWith('.mdx') ?? false;
