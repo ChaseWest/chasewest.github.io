@@ -39,7 +39,7 @@ const btn = 'rounded-full border border-border px-3 py-1 text-xs hover:border-ac
     <svg class="block w-full select-none" role="img" aria-label="Hex board with suggested settlement spots" data-svg></svg>
     <div class="pointer-events-none absolute z-10 hidden max-w-[260px] rounded-lg border border-border bg-surface px-3 py-2 text-xs leading-relaxed shadow-sm" data-tip></div>
   </div>
-  <p class="mt-2 text-xs text-muted" data-status aria-live="polite">Click a corner to mark it as taken by another player.</p>
+  <p class="mt-2 text-xs text-muted" data-status aria-live="polite">Click or tap a corner to mark it as taken by another player.</p>
 
   <details class="mt-3 text-sm" data-edit>
     <summary class="cursor-pointer text-muted hover:text-fg">Set up your own board</summary>
@@ -398,7 +398,12 @@ const btn = 'rounded-full border border-border px-3 py-1 text-xs hover:border-ac
       history.replaceState(history.state, '', encode());
     }
 
-    function showTip(v: number, e: PointerEvent) {
+    // On touch there is no hover: the first tap on a corner shows its details, a second tap marks it.
+    let lastPointer = 'mouse';
+    let armed: number | null = null;
+    svg.addEventListener('pointerdown', (e) => (lastPointer = e.pointerType));
+
+    function showTip(v: number, e: MouseEvent) {
       const s = spots[v];
       const box = plot.getBoundingClientRect();
       if (taken.has(v)) tip.innerHTML = 'Taken. Click to free this spot.';
@@ -409,7 +414,7 @@ const btn = 'rounded-full border border-border px-3 py-1 text-xs hover:border-ac
           `${s.prod.length ? s.prod.map((x) => `${LABEL[x.res]} ${x.n} (${x.p} pip${x.p === 1 ? '' : 's'})`).join(', ') : 'Touches no producing tiles'}<br>` +
           `<span class="text-muted">Production ${fmt(s.base)} · variety +${fmt(s.variety)} · port +${fmt(s.port)} · room +${fmt(s.room)}</span><br>` +
           `<span class="text-muted">${roomWord(s.roomFrac)}; best open spot two roads away: ${fmt(s.next)}${portWord(v) ? `; ${portWord(v)}` : ''}</span><br>` +
-          '<span class="text-muted">Click to mark as taken.</span>';
+          `<span class="text-muted">${lastPointer === 'mouse' ? 'Click' : 'Tap again'} to mark as taken.</span>`;
       }
       tip.classList.remove('hidden');
       const x = e.clientX - box.left, y = e.clientY - box.top;
@@ -420,6 +425,7 @@ const btn = 'rounded-full border border-border px-3 py-1 text-xs hover:border-ac
       svg.querySelectorAll('.hexp-mark').forEach((m) => m.classList.toggle('is-hl', v !== null && m.getAttribute('data-mark') === String(v)));
 
     svg.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
       const t = (e.target as Element).closest('[data-v]');
       if (t) {
         const v = Number(t.getAttribute('data-v'));
@@ -439,6 +445,13 @@ const btn = 'rounded-full border border-border px-3 py-1 text-xs hover:border-ac
       const vEl = target.closest('[data-v]');
       if (vEl) {
         const v = Number(vEl.getAttribute('data-v'));
+        if (lastPointer !== 'mouse' && armed !== v && !taken.has(v)) {
+          armed = v;
+          showTip(v, e);
+          highlight(v);
+          return;
+        }
+        armed = null;
         if (taken.has(v)) taken.delete(v);
         else taken.add(v);
         statusEl.textContent = taken.has(v) ? 'Marked as taken. Its neighbors are now off limits.' : 'Spot freed.';
@@ -487,7 +500,7 @@ const btn = 'rounded-full border border-border px-3 py-1 text-xs hover:border-ac
       b.addEventListener('click', () => {
         tool = tool === b.dataset.tool ? null : b.dataset.tool!;
         root.querySelectorAll('[data-tool]').forEach((x) => x.setAttribute('aria-pressed', String(x.getAttribute('data-tool') === tool)));
-        statusEl.textContent = tool ? 'Click tiles to apply it. Click the tool again to stop editing.' : 'Click a corner to mark it as taken by another player.';
+        statusEl.textContent = tool ? 'Click tiles to apply it. Click the tool again to stop editing.' : 'Click or tap a corner to mark it as taken by another player.';
         draw();
       }),
     );
@@ -528,7 +541,7 @@ const btn = 'rounded-full border border-border px-3 py-1 text-xs hover:border-ac
 
     root.querySelector('[data-random]')!.addEventListener('click', () => {
       randomBoard(apartEl.checked);
-      statusEl.textContent = 'New board. Click a corner to mark it as taken by another player.';
+      statusEl.textContent = 'New board. Click or tap a corner to mark it as taken by another player.';
       draw();
     });
     root.querySelector('[data-clear-taken]')!.addEventListener('click', () => {

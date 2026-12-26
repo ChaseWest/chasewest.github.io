@@ -29,7 +29,7 @@ const presets = [
   <div class="mt-3 flex flex-wrap gap-2">
     {presets.map((p) => <button type="button" data-preset={p.expr} class="rounded-full border border-border px-3 py-1 text-xs text-muted hover:border-accent hover:text-fg">{p.label}</button>)}
   </div>
-  <p class="mt-4 text-sm text-red-600" data-error hidden></p>
+  <p class="mt-4 text-sm text-down" data-error hidden></p>
 
   <dl class="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-sm" data-stats></dl>
 
@@ -45,6 +45,10 @@ const presets = [
 </div>
 
 <style>
+  .dice [data-preset][aria-pressed='true'] {
+    border-color: var(--color-fg);
+    color: var(--color-fg);
+  }
   .dice {
     --bar-on: #1f4fd1;
     --bar-off: #8a877f;
@@ -113,6 +117,7 @@ const presets = [
         if (n < 1 || n > 100 || sides < 2 || sides > 1000) throw new Error('Keep it to 1-100 dice with 2-1000 sides.');
         const keep = m[4] ? { k: parseInt(m[5], 10), high: m[4] === 'h' } : undefined;
         if (keep && keep.k < 1) throw new Error('Keep at least one die.');
+        if (n * (sides - 1) + 1 > 5000) throw new Error('That roll has too many possible totals to chart.');
         term = termDist(n, sides, keep);
       } else {
         term = new Map([[parseInt(m[6], 10), 1]]);
@@ -125,13 +130,15 @@ const presets = [
     return dist;
   }
 
-  const pct = (p: number) => (p >= 0.995 ? '100' : p < 0.001 && p > 0 ? '<0.1' : (p * 100).toFixed(1)) + '%';
+  const pct = (p: number) =>
+    p >= 1 - 1e-12 ? '100%' : p <= 1e-12 ? '0%' : p < 0.001 ? '<0.1%' : p > 0.999 ? '>99.9%' : `${(p * 100).toFixed(1)}%`;
   const oneIn = (p: number) => (p > 0 && p < 0.5 ? ` · about 1 in ${Math.round(1 / p)}` : '');
 
   function render(root: HTMLElement, dist: Dist, atLeast: number) {
     const totals = [...dist.keys()].sort((a, b) => a - b);
     const min = totals[0];
     const max = totals[totals.length - 1];
+    if (!Number.isFinite(atLeast)) atLeast = min; // empty "At least" box
     const xs: number[] = [];
     for (let t = min; t <= max; t++) xs.push(t);
     const ps = xs.map((t) => dist.get(t) ?? 0);
@@ -139,13 +146,19 @@ const presets = [
     const sd = Math.sqrt(xs.reduce((s, t, i) => s + (t - mean) ** 2 * ps[i], 0));
     const peak = Math.max(...ps);
     const mode = xs[ps.indexOf(peak)];
+    const tied = xs.filter((_, i) => Math.abs(ps[i] - peak) < 1e-12);
+    const ties = tied.length;
+    const tiedText = ties <= 3 ? `${tied.slice(0, -1).join(', ')} and ${tied[ties - 1]}` : `${ties} totals tie`;
     const pAtLeast = xs.reduce((s, t, i) => (t >= atLeast ? s + ps[i] : s), 0);
 
+    const atEl = root.querySelector<HTMLInputElement>('[data-at]')!;
+    atEl.min = String(min);
+    atEl.max = String(max);
     root.querySelector('[data-headline]')!.textContent = `${pct(pAtLeast)} chance of ${atLeast} or more${oneIn(pAtLeast)}`;
     root.querySelector('[data-stats]')!.innerHTML = [
       ['Range', `${min} to ${max}`],
       ['Average', mean.toFixed(2)],
-      ['Most likely', `${mode} (${pct(peak)})`],
+      ['Most likely', ties > 1 ? `${tiedText} (${pct(peak)} each)` : `${mode} (${pct(peak)})`],
       ['Spread (SD)', sd.toFixed(2)],
     ]
       .map(([k, v]) => `<div><dt class="text-xs uppercase tracking-wide text-muted">${k}</dt><dd class="mt-1 font-mono">${v}</dd></div>`)
@@ -161,9 +174,14 @@ const presets = [
     const step = iw / xs.length;
     const gap = xs.length > 120 ? 0 : 2;
     const bw = Math.max(step - gap, 1);
+    // Round gridlines (1, 2 or 5 times a power of ten), two to four of them under the tallest bar.
+    const rawStep = peak / 4;
+    const mag = 10 ** Math.floor(Math.log10(rawStep));
+    const tickStep = ([1, 2, 5, 10].find((m) => m * mag >= rawStep) ?? 10) * mag;
     const yMax = peak * 1.08;
     const y = (p: number) => pad.t + ih - (p / yMax) * ih;
-    const ticks = [0, 0.5, 1].map((f) => f * peak);
+    const ticks: number[] = [];
+    for (let v = 0; v <= yMax + 1e-12; v += tickStep) ticks.push(v);
     const labelEvery = Math.ceil(xs.length / Math.max(Math.floor(iw / 28), 1));
     const r = Math.min(4, bw / 2);
 
@@ -171,7 +189,7 @@ const presets = [
     for (const tp of ticks) {
       const ty = y(tp);
       out += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${ty}" y2="${ty}" stroke="var(--color-border)" stroke-width="1" />`;
-      out += `<text x="${pad.l - 6}" y="${ty + 4}" text-anchor="end" font-size="11" fill="var(--color-muted)">${(tp * 100).toFixed(tp * 100 < 10 ? 1 : 0)}%</text>`;
+      out += `<text x="${pad.l - 6}" y="${ty + 4}" text-anchor="end" font-size="11" fill="var(--color-muted)">${(tp * 100).toFixed(tickStep * 100 < 1 ? 1 : 0)}%</text>`;
     }
     xs.forEach((t, i) => {
       const x = pad.l + i * step + gap / 2;
@@ -193,7 +211,7 @@ const presets = [
     svg.innerHTML = out;
 
     const tip = root.querySelector<HTMLElement>('[data-tip]')!;
-    svg.onmousemove = (e) => {
+    svg.onpointermove = svg.onpointerdown = (e: PointerEvent) => {
       const target = (e.target as Element).closest('[data-i]');
       if (!target) return void tip.classList.add('hidden');
       const i = Number(target.getAttribute('data-i'));
@@ -204,7 +222,7 @@ const presets = [
       tip.style.left = `${Math.max(left, 0)}px`;
       tip.style.top = `${Math.max(e.clientY - box.top - 40, 0)}px`;
     };
-    svg.onmouseleave = () => tip.classList.add('hidden');
+    svg.onpointerleave = () => tip.classList.add('hidden');
 
     root.querySelector('[data-table]')!.innerHTML =
       '<thead><tr><th class="text-left font-normal text-muted">Total</th><th class="text-right font-normal text-muted">Chance</th><th class="text-right font-normal text-muted">At least this</th></tr></thead><tbody>' +
@@ -239,10 +257,13 @@ const presets = [
           }
         }
         errEl.hidden = true;
-        render(root, dist, Number(atEl.value));
+        root.querySelector<HTMLElement>('[data-plot]')!.style.opacity = '';
+        root.querySelectorAll('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-preset') === exprEl.value.replace(/\s+/g, '').toLowerCase())));
+        render(root, dist, atEl.value === '' ? -Infinity : Number(atEl.value));
       } catch (e) {
         errEl.textContent = (e as Error).message;
         errEl.hidden = false;
+        root.querySelector<HTMLElement>('[data-plot]')!.style.opacity = '0.35'; // the chart below is the last roll that worked
       }
     };
 
@@ -257,7 +278,7 @@ const presets = [
     let raf = 0;
     new ResizeObserver(() => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => dist && render(root, dist, Number(atEl.value)));
+      raf = requestAnimationFrame(() => dist && render(root, dist, atEl.value === '' ? -Infinity : Number(atEl.value)));
     }).observe(root.querySelector('[data-plot]')!);
     update(true);
   }
