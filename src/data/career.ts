@@ -76,7 +76,7 @@ export const teams = new Set(career.map((c) => sameTeam[c.team] ?? c.team)).size
 /** Headline stat line, scoreboard style. `href` links the number to its public source. */
 export const statLine: { abbr: string; value: string; label: string; href?: string }[] = [
   { abbr: 'YRS', value: String(yearsInTech), label: `Years in tech, since ${firstYear}` },
-  { abbr: 'APPS', value: '30+', label: 'Consumer apps across our brands' },
+  { abbr: 'PRD', value: '30+', label: 'Consumer products across platforms' },
   // Value and link are filled from the App Store at build time (Scorebug.astro).
   { abbr: 'RTG', value: '4.8', label: 'Action Network on the App Store' },
   { abbr: 'CF%', value: '99.9+', label: 'Crash-free sessions, Action Network' },

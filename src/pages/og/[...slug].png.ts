@@ -10,7 +10,7 @@ import { renderOgImage, type OgCard } from '../../lib/og';
 export async function getStaticPaths() {
   const pages: { slug: string; card: OgCard }[] = [
     { slug: 'index', card: { title: SITE.title, eyebrow: 'Engineering leader', description: SITE.description } },
-    { slug: 'writing', card: { title: 'Writing', eyebrow: SITE.title, description: 'Posts about leading engineering teams, shipping consumer apps and using AI across the whole development cycle.' } },
+    { slug: 'writing', card: { title: 'Writing', eyebrow: SITE.title, description: 'Posts about leading engineering teams, shipping consumer products and using AI across the whole development cycle.' } },
     { slug: 'now', card: { title: 'Now', eyebrow: SITE.title, description: "What I'm working on outside of meetings, and what's on my mind this month." } },
     { slug: 'uses', card: { title: 'Uses', eyebrow: SITE.title, description: 'The software my teams and I use to build, ship and measure our apps.' } },
     { slug: 'about', card: { title: 'About', eyebrow: SITE.title, description: 'How I ended up in sports, how I lead, and what I do outside work.' } },
