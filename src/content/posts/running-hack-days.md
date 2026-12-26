@@ -12,7 +12,7 @@ I run them with one other person: the rules, the schedule, the demo day and gett
 
 We've tried both open and themed days. Most are open: build whatever you think the app or the company needs. Some have a theme. "Leg Up" was all about the betslip, since a parlay is made of legs. Another was about prediction markets.
 
-The ideas get ambitious. One team built a full Apple Watch companion app for Action that never went live. Another pointed OCR at a live TV broadcast to work out which game you were watching and deep link you straight into it in the app.
+The ideas get ambitious. One team built a full Apple Watch companion app for Action that never went live. Another pointed OCR at a live TV broadcast to work out which game you were watching and deep link you straight into it in the app. Both worked well enough in the demo, but neither got the product buy-in to ship.
 
 Plenty of what we've shipped started as a rough hack day project. Our integrations with prediction markets began that way.
 

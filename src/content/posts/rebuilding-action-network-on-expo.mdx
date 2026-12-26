@@ -36,7 +36,7 @@ If you're weighing a patch against a rebuild, estimate both honestly. When they 
 
 Full feature parity before the NFL season, the same crash-free rate, and two big new features, Markets and BetSync, built once in the new app instead of twice. The old app stayed as the reference for behavior and analytics, but we didn't copy its patterns. How we set the repo up for AI is [its own post](/writing/building-an-app-with-claude-code/).
 
-One idea worth stealing: you can't wait for a live game every time you test a scoreboard, so we built a way to replay real NBA and NFL games as if they were live.
+One idea worth stealing: a way to replay real NBA and NFL games as if they were live. Testing a scoreboard meant waiting for a game to go live, so most game states were hard to test at all. We'd wanted a replay tool for a while and always pictured it as a backend service. I turned it around into a much lighter build in the app instead.
 
 ## Launch
 
