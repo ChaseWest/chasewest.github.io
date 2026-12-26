@@ -22,7 +22,7 @@ One idea worth stealing: you can't wait for a live game every time you test a sc
 
 It went surprisingly smoothly. We had bugs, but over-the-air updates were in from day one, so we could patch them without waiting on app review. The new app took over the existing store listings, so users just got an update and the ratings came with it.
 
-Since then we've shipped 7.1 through 7.4 in about nine weeks on a two-week release train. The Android rating went from 3.4 to 4.8, iOS holds 4.8 from more than 40,000 ratings, crash-free sessions stay above 99.9%, and the new checkout converts about 15 to 20% better.
+Since then we've shipped 7.1 through 7.4 in about nine weeks on a two-week release train. The Google Play rating went from 2.9 to 4.7, iOS holds 4.8 from more than 40,000 ratings, crash-free sessions stay above 99.9%, and the new checkout converts about 15 to 20% better.
 
 If you're weighing a patch against a rebuild, estimate both honestly. When they cost about the same, rebuild. And ship over-the-air updates on day one.
 
