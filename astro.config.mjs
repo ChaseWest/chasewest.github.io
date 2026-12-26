@@ -28,6 +28,7 @@ export default defineConfig({
     '/writing/watch-dogs/': '/about/',
     '/writing/our-family-calendar/': '/playground/squaddle/',
     '/writing/too-many-app-store-accounts/': '/writing/',
+    '/writing/puzzles-and-debugging/': '/writing/a-sort-bug-on-two-javascript-engines/',
   },
 
   // App icons come from Apple's CDN at build time and are optimized into dist/.

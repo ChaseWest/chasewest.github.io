@@ -1,0 +1,45 @@
+---
+title: A sort bug on two JavaScript engines
+description: In 2020 the same JavaScript ran on two engines in our app, and a sort comparator that never returned 0 could put a list in a different order on each.
+date: 2026-04-01
+month: 2026-04
+tags: [Debugging, React Native, JavaScript]
+---
+
+import Compare from '../../components/post/Compare.astro';
+
+I like puzzles, and at work the puzzle is usually a bug. This one is from 2020.
+
+That June we switched the Android version of the Action Network app to Hermes, the JavaScript engine built for React Native. iOS stayed on JavaScriptCore for a few more years, so the same JavaScript was now running on two different engines.
+
+A month later, a new list that put featured items first didn't sort the way we expected. The sort looked harmless:
+
+```js
+items.sort((a, b) => (a.featured ? -1 : b.featured ? 1 : 0));
+```
+
+A comparator tells `sort` which of two items comes first: a negative number, a positive number, or 0 when they're equal. This one never returns 0 when both items are featured. Ask it about two featured items in either order, and it says the first one wins both times.
+
+<Compare
+  head={['Comparing', 'compare(a, b)', 'compare(b, a)']}
+  highlight={2}
+  rows={[
+    ['a featured, b not', '-1', '1'],
+    ['b featured, a not', '1', '-1'],
+    ['Both featured', '-1', '-1'],
+    ['Neither featured', '0', '0'],
+  ]}
+  caption="The marked row is the bug: each item claims to come first."
+/>
+
+That breaks the contract `sort` relies on, and when a comparator does, the language leaves the order up to the engine. JavaScriptCore and Hermes sort differently, so the same code could put the same list in a different order depending on the phone.
+
+The fix is to say when two items are equal:
+
+```js
+items.sort((a, b) => Number(b.featured) - Number(a.featured));
+```
+
+Two featured items, or two that aren't, now compare as 0, and every engine agrees on the order.
+
+The commit that fixed it was titled "I hate sorting." The code was wrong on every engine. Which order you got just depended on which one ran it.
