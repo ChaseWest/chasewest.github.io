@@ -15,6 +15,12 @@ export default defineConfig({
 
   integrations: [mdx(), sitemap()],
 
+  // Now and Uses were folded into Playground and About on 2026-12-27.
+  redirects: {
+    '/now/': '/playground/',
+    '/uses/': '/playground/this-site/',
+  },
+
   // App icons come from Apple's CDN at build time and are optimized into dist/.
   image: {
     remotePatterns: [{ protocol: 'https', hostname: '**.mzstatic.com' }],

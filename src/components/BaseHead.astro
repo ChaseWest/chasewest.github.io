@@ -16,7 +16,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
 // Social card from src/pages/og: one per top-level page and post, else the home card.
 const path = Astro.url.pathname.replace(/^\/|\/$/g, '');
-const hasCard = /^(writing|now|uses|about|resume|playground)$/.test(path) || /^writing\/(?!tags\/)[^/]+$/.test(path) || /^playground\/[^/]+$/.test(path);
+const hasCard = /^(writing|about|resume|playground)$/.test(path) || /^writing\/(?!tags\/)[^/]+$/.test(path) || /^playground\/[^/]+$/.test(path);
 const ogImage = new URL(`/og/${hasCard ? path : 'index'}.png`, Astro.site);
 ---
 
