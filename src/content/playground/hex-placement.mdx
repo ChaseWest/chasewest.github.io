@@ -1,0 +1,23 @@
+---
+title: Opening placement planner
+description: Score every starting spot on a hex-tile trading board by dice odds, the resources you want, ports and room to build roads.
+status: building
+started: 2026-12
+tags: [TypeScript, SVG]
+order: 55
+---
+
+import HexPlacement from '../../components/playground/HexPlacement.astro';
+
+In hex-tile trading board games, your first two settlements shape the whole game. This scores every open corner on a standard 19-tile board so you can see why one spot beats another. Roll a random board, or set up the one on your table.
+
+<HexPlacement />
+
+How a spot is scored:
+
+- **Production.** The dots under each number are its pips: the ways two dice can roll it, out of 36. A 6 or 8 has five, a 2 or 12 has one. Each tile's pips are multiplied by how much you value that resource.
+- **Variety.** A bonus for touching different resources, so you have something to trade.
+- **Ports.** A 3:1 port adds a flat bonus. A 2:1 port is worth more when the spot also produces that resource.
+- **Room to expand.** How many corners you can reach within four roads, and the best open spot two roads away. It favors spots where you can keep building roads toward a long road.
+
+The presets are starting points: Roads and expansion favors wood, brick and room; Cities favors wheat and ore. Click corners as other players take them, and the suggestions update with the spacing rule applied. Copy link saves the board and taken spots in the address.

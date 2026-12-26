@@ -1,0 +1,554 @@
+---
+/**
+ * Playground demo: score every opening settlement spot on a 19-tile hex board.
+ * Random boards (optionally keeping 6 and 8 apart) or a custom board set tile by tile.
+ * Score = production (pips x resource weight) + variety + port value + room to expand
+ * (corners reachable within four roads, and the best open spot two roads away).
+ * Mark spots other players took and the suggestions update. The board lives in the URL hash.
+ */
+const sliders = [
+  { key: 'wood', label: 'Wood' },
+  { key: 'brick', label: 'Brick' },
+  { key: 'sheep', label: 'Sheep' },
+  { key: 'wheat', label: 'Wheat' },
+  { key: 'ore', label: 'Ore' },
+  { key: 'variety', label: 'Variety' },
+  { key: 'ports', label: 'Ports' },
+  { key: 'room', label: 'Room to expand' },
+];
+const presets = [
+  { key: 'balanced', label: 'Balanced' },
+  { key: 'roads', label: 'Roads and expansion' },
+  { key: 'cities', label: 'Cities' },
+  { key: 'trade', label: 'Ports and trading' },
+];
+const resTools = ['wood', 'brick', 'sheep', 'wheat', 'ore', 'desert'];
+const numTools = [2, 3, 4, 5, 6, 8, 9, 10, 11, 12];
+const btn = 'rounded-full border border-border px-3 py-1 text-xs hover:border-accent';
+---
+
+<div class="hexp not-prose my-8 rounded-3xl border border-border p-4 sm:p-6" data-hexp>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" data-random class="rounded-full bg-accent px-4 py-2 text-sm text-accent-fg hover:opacity-90">New random board</button>
+    <label class="flex items-center gap-2 text-sm text-muted"><input type="checkbox" data-apart checked /> Keep 6 and 8 apart</label>
+    <button type="button" data-clear-taken class={btn}>Clear taken spots</button>
+    <button type="button" data-copy class={btn}>Copy link</button>
+  </div>
+
+  <div class="relative mt-4 rounded-2xl bg-surface-2" data-plot>
+    <svg class="block w-full select-none" role="img" aria-label="Hex board with suggested settlement spots" data-svg></svg>
+    <div class="pointer-events-none absolute z-10 hidden max-w-[260px] rounded-lg border border-border bg-surface px-3 py-2 text-xs leading-relaxed shadow-sm" data-tip></div>
+  </div>
+  <p class="mt-2 text-xs text-muted" data-status aria-live="polite">Click a corner to mark it as taken by another player.</p>
+
+  <details class="mt-3 text-sm" data-edit>
+    <summary class="cursor-pointer text-muted hover:text-fg">Set up your own board</summary>
+    <p class="mt-2 text-xs text-muted">Pick a tile or number, then click tiles on the board. Click a port to change its trade.</p>
+    <div class="mt-2 flex flex-wrap gap-2">
+      {resTools.map((r) => <button type="button" data-tool={r} class={`${btn} capitalize`}>{r}</button>)}
+    </div>
+    <div class="mt-2 flex flex-wrap gap-2">
+      {numTools.map((n) => <button type="button" data-tool={`n${n}`} class={`${btn} font-mono`}>{n}</button>)}
+      <button type="button" data-tool="n0" class={btn}>No number</button>
+    </div>
+    <p class="mt-2 text-xs text-muted" data-check></p>
+  </details>
+
+  <div class="mt-6 grid gap-8 sm:grid-cols-2">
+    <div>
+      <h3 class="text-sm font-medium">What you value</h3>
+      <div class="mt-2 flex flex-wrap gap-2">
+        {presets.map((p) => <button type="button" data-preset={p.key} class={btn}>{p.label}</button>)}
+      </div>
+      <div class="mt-3 grid gap-2">
+        {sliders.map((s) => (
+          <label class="grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-2 text-xs">
+            <span class="text-muted">{s.label}</span>
+            <input type="range" min="0" max="2" step="0.1" data-weight={s.key} />
+            <output class="text-right font-mono" data-out={s.key}></output>
+          </label>
+        ))}
+      </div>
+    </div>
+    <div>
+      <h3 class="text-sm font-medium">Best open spots</h3>
+      <ol class="mt-2 grid gap-2 text-xs" data-list></ol>
+      <h3 class="mt-5 text-sm font-medium">Best pair if you get both</h3>
+      <p class="mt-2 text-xs leading-relaxed text-muted" data-pair></p>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .hexp [data-tool][aria-pressed='true'],
+  .hexp [data-preset][aria-pressed='true'] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .hexp input[type='range'] { accent-color: var(--accent); width: 100%; }
+  .hexp .hexp-hit { cursor: pointer; }
+  .hexp .hexp-tile[data-editing] { cursor: crosshair; }
+  .hexp .hexp-port[data-editing] { cursor: pointer; }
+  .hexp .hexp-mark.is-hl { stroke: var(--fg); stroke-width: 3; }
+  .hexp [data-list] li { cursor: default; }
+</style>
+
+<script>
+  type Res = 'wood' | 'brick' | 'sheep' | 'wheat' | 'ore' | 'desert';
+  type Crop = Exclude<Res, 'desert'>;
+  type Port = 'any' | Crop;
+  type WeightKey = Crop | 'variety' | 'ports' | 'room';
+  type Weights = Record<WeightKey, number>;
+
+  const CROPS: Crop[] = ['wood', 'brick', 'sheep', 'wheat', 'ore'];
+  const LABEL: Record<Res, string> = { wood: 'Wood', brick: 'Brick', sheep: 'Sheep', wheat: 'Wheat', ore: 'Ore', desert: 'Desert' };
+  const LETTER: Record<Res, string> = { wood: 'W', brick: 'B', sheep: 'S', wheat: 'G', ore: 'O', desert: 'D' };
+  const FILL: Record<Res, string> = { wood: '#2f7d4a', brick: '#c4623a', sheep: '#9ccc65', wheat: '#e9c046', ore: '#8a8f9c', desert: '#e6d3a3' };
+  const INK: Record<Res, string> = { wood: '#ffffff', brick: '#ffffff', sheep: '#1d2a12', wheat: '#2e2408', ore: '#ffffff', desert: '#3d3422' };
+  const STANDARD: Res[] = ['wood', 'wood', 'wood', 'wood', 'brick', 'brick', 'brick', 'sheep', 'sheep', 'sheep', 'sheep', 'wheat', 'wheat', 'wheat', 'wheat', 'ore', 'ore', 'ore', 'desert'];
+  const TOKENS = [2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12];
+  const PORTS: Port[] = ['any', 'any', 'any', 'any', 'wood', 'brick', 'sheep', 'wheat', 'ore'];
+  const PRESETS: Record<string, Weights> = {
+    balanced: { wood: 1, brick: 1, sheep: 1, wheat: 1, ore: 1, variety: 1, ports: 1, room: 0.5 },
+    roads: { wood: 1.5, brick: 1.5, sheep: 0.9, wheat: 1, ore: 0.6, variety: 0.8, ports: 0.6, room: 1.5 },
+    cities: { wood: 0.7, brick: 0.7, sheep: 0.6, wheat: 1.5, ore: 1.6, variety: 0.6, ports: 0.8, room: 0.3 },
+    trade: { wood: 1, brick: 1, sheep: 1, wheat: 1, ore: 1, variety: 0.5, ports: 2, room: 0.5 },
+  };
+  const pips = (n: number) => (n >= 2 && n <= 12 && n !== 7 ? 6 - Math.abs(7 - n) : 0);
+  const shuffle = <T,>(a: T[]): T[] => {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const fmt = (x: number) => (Math.round(x * 10) / 10).toFixed(1);
+
+  // ---------- Geometry: 19 pointy-top hexes, 54 corners, 72 edges, 9 ports ----------
+  const R = 50;
+  const S3 = Math.sqrt(3);
+  interface Hex { q: number; r: number; x: number; y: number; nb: number[]; corners: number[] }
+  interface Vert { x: number; y: number; hexes: number[]; adj: Set<number>; port: number }
+  interface PortSlot { a: number; b: number; x: number; y: number }
+  const hexes: Hex[] = [];
+  for (let r = -2; r <= 2; r++)
+    for (let q = -2; q <= 2; q++) if (Math.abs(q + r) <= 2) hexes.push({ q, r, x: R * S3 * (q + r / 2), y: R * 1.5 * r, nb: [], corners: [] });
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];
+  hexes.forEach((h) => {
+    h.nb = DIRS.map(([dq, dr]) => hexes.findIndex((o) => o.q === h.q + dq && o.r === h.r + dr)).filter((i) => i >= 0);
+  });
+  const verts: Vert[] = [];
+  const vkey = new Map<string, number>();
+  hexes.forEach((h, hi) => {
+    for (let k = 0; k < 6; k++) {
+      const ang = ((60 * k - 30) * Math.PI) / 180;
+      const x = h.x + R * Math.cos(ang), y = h.y + R * Math.sin(ang);
+      const key = `${Math.round(x * 10)},${Math.round(y * 10)}`;
+      let v = vkey.get(key);
+      if (v === undefined) {
+        v = verts.length;
+        vkey.set(key, v);
+        verts.push({ x, y, hexes: [], adj: new Set(), port: -1 });
+      }
+      verts[v].hexes.push(hi);
+      h.corners.push(v);
+    }
+  });
+  const edgeCount = new Map<string, number>();
+  hexes.forEach((h) => {
+    for (let k = 0; k < 6; k++) {
+      const a = h.corners[k], b = h.corners[(k + 1) % 6];
+      verts[a].adj.add(b);
+      verts[b].adj.add(a);
+      const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+      edgeCount.set(key, (edgeCount.get(key) ?? 0) + 1);
+    }
+  });
+  const coast = [...edgeCount.entries()]
+    .filter(([, c]) => c === 1)
+    .map(([k]) => k.split('-').map(Number))
+    .sort((e1, e2) => {
+      const ang = (e: number[]) => Math.atan2(verts[e[0]].y + verts[e[1]].y, verts[e[0]].x + verts[e[1]].x);
+      return ang(e1) - ang(e2);
+    });
+  const slots: PortSlot[] = [0, 3, 6, 10, 13, 16, 20, 23, 26].map((i, pi) => {
+    const [a, b] = coast[i];
+    verts[a].port = pi;
+    verts[b].port = pi;
+    const mx = (verts[a].x + verts[b].x) / 2, my = (verts[a].y + verts[b].y) / 2, len = Math.hypot(mx, my);
+    return { a, b, x: mx + (mx / len) * R * 0.62, y: my + (my / len) * R * 0.62 };
+  });
+  // Vertices reachable within `max` road steps, not passing through taken corners.
+  function bfs(start: number, max: number, blocked: Set<number>) {
+    const d = new Map<number, number>([[start, 0]]);
+    const queue = [start];
+    while (queue.length) {
+      const v = queue.shift()!;
+      const dv = d.get(v)!;
+      if (dv === max) continue;
+      for (const u of verts[v].adj)
+        if (!d.has(u) && !blocked.has(u)) {
+          d.set(u, dv + 1);
+          queue.push(u);
+        }
+    }
+    return d;
+  }
+  const ROOM_MAX = Math.max(...verts.map((_, v) => bfs(v, 4, new Set()).size - 1));
+
+  // ---------- State ----------
+  let res: Res[] = [];
+  let num: number[] = [];
+  let ports: Port[] = [];
+  const taken = new Set<number>();
+  let weights: Weights = { ...PRESETS.balanced };
+  let tool: string | null = null;
+
+  function randomBoard(apart: boolean) {
+    res = shuffle([...STANDARD]);
+    for (let tries = 0; tries < 5000; tries++) {
+      const t = shuffle([...TOKENS]);
+      let i = 0;
+      num = res.map((r) => (r === 'desert' ? 0 : t[i++]));
+      if (!apart || hotApart()) break;
+    }
+    ports = shuffle([...PORTS]);
+    taken.clear();
+  }
+  const hot = (n: number) => n === 6 || n === 8;
+  const hotApart = () => hexes.every((h, i) => !hot(num[i]) || h.nb.every((j) => !hot(num[j])));
+
+  const portLetter = (p: Port) => (p === 'any' ? '3' : LETTER[p]);
+  function encode() {
+    const b = res.map((r) => LETTER[r]).join('') + num.map((n) => (n ? n.toString(13) : '0')).join('') + ports.map(portLetter).join('');
+    return `#b=${b}${taken.size ? `&t=${[...taken].join('.')}` : ''}`;
+  }
+  function decode(hash: string) {
+    const params = new URLSearchParams(hash.replace(/^#/, ''));
+    const b = params.get('b');
+    if (!b || b.length !== 47) return false;
+    const fromLetter = Object.fromEntries(Object.entries(LETTER).map(([k, v]) => [v, k])) as Record<string, Res>;
+    const r = [...b.slice(0, 19)].map((c) => fromLetter[c]);
+    const n = [...b.slice(19, 38)].map((c) => (c === '0' ? 0 : parseInt(c, 13)));
+    const p = [...b.slice(38)].map((c) => (c === '3' ? 'any' : fromLetter[c])) as Port[];
+    if (r.some((x) => !x) || n.some((x) => Number.isNaN(x) || (x !== 0 && !pips(x))) || p.some((x) => !x || x === ('desert' as Port))) return false;
+    res = r;
+    num = n.map((x, i) => (r[i] === 'desert' ? 0 : x));
+    ports = p;
+    taken.clear();
+    (params.get('t') ?? '').split('.').filter(Boolean).map(Number).forEach((v) => v >= 0 && v < verts.length && taken.add(v));
+    return true;
+  }
+
+  // ---------- Analysis ----------
+  interface Spot {
+    v: number;
+    legal: boolean;
+    prod: { res: Crop; n: number; p: number }[];
+    base: number;
+    distinct: number;
+    variety: number;
+    port: number;
+    room: number;
+    roomFrac: number;
+    next: number;
+    total: number;
+  }
+  const legalAt = (v: number) => !taken.has(v) && ![...verts[v].adj].some((u) => taken.has(u));
+  function analyze(): Spot[] {
+    const W = weights;
+    const pre = verts.map((V, v) => {
+      const prod = V.hexes.filter((h) => res[h] !== 'desert' && pips(num[h])).map((h) => ({ res: res[h] as Crop, n: num[h], p: pips(num[h]) }));
+      const base = prod.reduce((s, x) => s + x.p * W[x.res], 0);
+      const distinct = new Set(prod.map((x) => x.res)).size;
+      const variety = W.variety * 1.2 * Math.max(0, distinct - 1);
+      let port = 0;
+      if (V.port >= 0) {
+        const t = ports[V.port];
+        if (t === 'any') port = W.ports * 2;
+        else {
+          const own = prod.filter((x) => x.res === t).reduce((s, x) => s + x.p, 0);
+          port = W.ports * (own ? 1 + 0.5 * own : 0.5);
+        }
+      }
+      return { v, prod, base, distinct, variety, port, legal: legalAt(v) };
+    });
+    return pre.map((s) => {
+      const d = bfs(s.v, 4, taken);
+      const roomCount = d.size - 1;
+      let next = 0;
+      for (const [u, du] of d) if (du === 2 && pre[u].legal) next = Math.max(next, pre[u].base + pre[u].variety);
+      const roomFrac = roomCount / ROOM_MAX;
+      const room = W.room * (0.3 * next + 3 * roomFrac);
+      return { ...s, room, roomFrac, next, total: s.base + s.variety + s.port + room };
+    });
+  }
+  const roomWord = (f: number) => (f > 0.8 ? 'lots of room' : f > 0.55 ? 'some room' : 'tight');
+  const portWord = (v: number) => {
+    const p = verts[v].port;
+    if (p < 0) return '';
+    return ports[p] === 'any' ? '3:1 port' : `${LABEL[ports[p]]} 2:1 port`;
+  };
+  const prodText = (s: Spot) => (s.prod.length ? s.prod.map((x) => `${LABEL[x.res]} ${x.n}`).join(' · ') : 'Nothing');
+
+  // ---------- Render ----------
+  function setup() {
+    const root = document.querySelector<HTMLElement>('[data-hexp]');
+    if (!root) return;
+    const svg = root.querySelector<SVGSVGElement>('[data-svg]')!;
+    const tip = root.querySelector<HTMLElement>('[data-tip]')!;
+    const plot = root.querySelector<HTMLElement>('[data-plot]')!;
+    const statusEl = root.querySelector<HTMLElement>('[data-status]')!;
+    const listEl = root.querySelector<HTMLElement>('[data-list]')!;
+    const pairEl = root.querySelector<HTMLElement>('[data-pair]')!;
+    const checkEl = root.querySelector<HTMLElement>('[data-check]')!;
+    const apartEl = root.querySelector<HTMLInputElement>('[data-apart]')!;
+    const editEl = root.querySelector<HTMLDetailsElement>('[data-edit]')!;
+    let spots: Spot[] = [];
+    let ranked: Spot[] = [];
+
+    const xs = verts.map((v) => v.x), ys = verts.map((v) => v.y);
+    const pad = R * 1.05;
+    const vb = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + pad * 2, Math.max(...ys) - Math.min(...ys) + pad * 2];
+    svg.setAttribute('viewBox', vb.map((n) => n.toFixed(1)).join(' '));
+
+    function draw() {
+      spots = analyze();
+      ranked = spots.filter((s) => s.legal).sort((a, b) => b.total - a.total);
+      const top = ranked.slice(0, 5);
+      const rankOf = new Map(top.map((s, i) => [s.v, i + 1]));
+      const hi = ranked[0]?.total ?? 1, lo = ranked.at(-1)?.total ?? 0;
+      const editing = tool ? ' data-editing' : '';
+      let out = '';
+      // ports first, so tiles sit on top of their connector lines
+      slots.forEach((sl, i) => {
+        const p = ports[i];
+        for (const v of [sl.a, sl.b]) out += `<line x1="${sl.x}" y1="${sl.y}" x2="${verts[v].x}" y2="${verts[v].y}" stroke="currentColor" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>`;
+        const fill = p === 'any' ? 'var(--surface)' : FILL[p];
+        const ink = p === 'any' ? 'var(--fg)' : INK[p];
+        out += `<g class="hexp-port" data-p="${i}"${editing}><circle cx="${sl.x}" cy="${sl.y}" r="${R * 0.34}" fill="${fill}" stroke="currentColor" stroke-opacity=".3"/>`;
+        out += `<text x="${sl.x}" y="${sl.y + (p === 'any' ? 4 : -1)}" text-anchor="middle" font-size="12" font-weight="600" fill="${ink}">${p === 'any' ? '3:1' : '2:1'}</text>`;
+        if (p !== 'any') out += `<text x="${sl.x}" y="${sl.y + 11}" text-anchor="middle" font-size="8.5" fill="${ink}">${LABEL[p]}</text>`;
+        out += '</g>';
+      });
+      hexes.forEach((h, i) => {
+        const pts = h.corners.map((v) => `${verts[v].x.toFixed(1)},${verts[v].y.toFixed(1)}`).join(' ');
+        const r = res[i];
+        out += `<g class="hexp-tile" data-h="${i}"${editing}><polygon points="${pts}" fill="${FILL[r]}" stroke="var(--surface-2)" stroke-width="3" stroke-linejoin="round"/>`;
+        out += `<text x="${h.x}" y="${h.y - R * 0.5}" text-anchor="middle" font-size="9.5" fill="${INK[r]}" opacity=".85">${LABEL[r]}</text>`;
+        if (r !== 'desert' && num[i]) {
+          const n = num[i], p = pips(n);
+          out += `<circle cx="${h.x}" cy="${h.y + 3}" r="${R * 0.37}" fill="#fbf8f0" stroke="rgba(0,0,0,.15)"/>`;
+          out += `<text x="${h.x}" y="${h.y + 6}" text-anchor="middle" font-size="${hot(n) ? 18 : 15}" font-weight="${hot(n) ? 800 : 600}" fill="#1f1d1a">${n}</text>`;
+          for (let k = 0; k < p; k++) out += `<circle cx="${h.x + (k - (p - 1) / 2) * 4.2}" cy="${h.y + 14}" r="1.5" fill="#1f1d1a"/>`;
+        }
+        out += '</g>';
+      });
+      // corners: open spots shaded by score, top five ranked, taken ones as dark houses
+      for (const s of spots) {
+        const V = verts[s.v];
+        if (taken.has(s.v)) {
+          out += `<path d="M${V.x - 8} ${V.y + 7} V${V.y - 2} L${V.x} ${V.y - 9} L${V.x + 8} ${V.y - 2} V${V.y + 7} Z" fill="#1f2328" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;
+        } else if (s.legal) {
+          const rk = rankOf.get(s.v);
+          if (rk) {
+            out += `<circle class="hexp-mark" data-mark="${s.v}" cx="${V.x}" cy="${V.y}" r="11" fill="var(--accent)" stroke="#fff" stroke-width="2"/>`;
+            out += `<text x="${V.x}" y="${V.y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-fg)" pointer-events="none">${rk}</text>`;
+          } else {
+            const t = hi > lo ? (s.total - lo) / (hi - lo) : 0.5;
+            out += `<circle class="hexp-mark" data-mark="${s.v}" cx="${V.x}" cy="${V.y}" r="${(3 + t * 4).toFixed(1)}" fill="var(--accent)" fill-opacity="${(0.25 + t * 0.6).toFixed(2)}" stroke="#fff" stroke-opacity=".7"/>`;
+          }
+        } else continue;
+        out += `<circle class="hexp-hit" data-v="${s.v}" cx="${V.x}" cy="${V.y}" r="20" fill="transparent"/>`;
+      }
+      svg.innerHTML = out;
+      svg.style.color = 'var(--fg)';
+
+      listEl.innerHTML = top.length
+        ? top
+            .map(
+              (s, i) =>
+                `<li data-li="${s.v}" class="rounded-xl border border-border px-3 py-2"><span class="font-mono font-semibold">${i + 1}.</span> ${prodText(s)}<br><span class="text-muted">${s.prod.reduce((a, x) => a + x.p, 0)} pips · ${s.distinct} resource${s.distinct === 1 ? '' : 's'} · ${roomWord(s.roomFrac)}${portWord(s.v) ? ` · ${portWord(s.v)}` : ''} · score ${fmt(s.total)}</span></li>`,
+            )
+            .join('')
+        : '<li class="text-muted">No open spots left.</li>';
+
+      // Best pair: two open spots that are not neighbors, rewarding coverage of all five resources.
+      const cand = ranked.slice(0, 25);
+      let best: { a: Spot; b: Spot; score: number; union: Set<Crop> } | null = null;
+      for (let i = 0; i < cand.length; i++)
+        for (let j = i + 1; j < cand.length; j++) {
+          const a = cand[i], b = cand[j];
+          if (verts[a.v].adj.has(b.v)) continue;
+          const union = new Set<Crop>([...a.prod, ...b.prod].map((x) => x.res));
+          const score = a.total + b.total + weights.variety * (union.size - Math.max(a.distinct, b.distinct)) + (union.size === 5 ? 2 * weights.variety : 0);
+          if (!best || score > best.score) best = { a, b, score, union };
+        }
+      pairEl.innerHTML = best
+        ? `<span data-li="${best.a.v}" class="text-fg">${prodText(best.a)}</span> with <span data-li="${best.b.v}" class="text-fg">${prodText(best.b)}</span>. Together they touch ${best.union.size === 5 ? 'all five resources' : CROPS.filter((c) => best!.union.has(c)).map((c) => LABEL[c]).join(', ')}. In a real draft other players pick in between, so mark their spots as they go.`
+        : 'Not enough open spots.';
+
+      // Custom boards: say how they differ from the standard set, without blocking anything.
+      const notes: string[] = [];
+      for (const r of [...CROPS, 'desert'] as Res[]) {
+        const have = res.filter((x) => x === r).length, want = STANDARD.filter((x) => x === r).length;
+        if (have !== want) notes.push(`${have} ${LABEL[r].toLowerCase()} (usual ${want})`);
+      }
+      const unnumbered = res.filter((r, i) => r !== 'desert' && !num[i]).length;
+      if (unnumbered) notes.push(`${unnumbered} tile${unnumbered === 1 ? ' has' : 's have'} no number`);
+      checkEl.textContent = notes.length ? `This board has ${notes.join(', ')}.` : 'This board uses the standard tiles.';
+
+      history.replaceState(history.state, '', encode());
+    }
+
+    function showTip(v: number, e: PointerEvent) {
+      const s = spots[v];
+      const box = plot.getBoundingClientRect();
+      if (taken.has(v)) tip.innerHTML = 'Taken. Click to free this spot.';
+      else {
+        const rank = ranked.findIndex((x) => x.v === v) + 1;
+        tip.innerHTML =
+          `<strong>#${rank} of ${ranked.length}</strong> · score ${fmt(s.total)}<br>` +
+          `${s.prod.length ? s.prod.map((x) => `${LABEL[x.res]} ${x.n} (${x.p} pip${x.p === 1 ? '' : 's'})`).join(', ') : 'Touches no producing tiles'}<br>` +
+          `<span class="text-muted">Production ${fmt(s.base)} · variety +${fmt(s.variety)} · port +${fmt(s.port)} · room +${fmt(s.room)}</span><br>` +
+          `<span class="text-muted">${roomWord(s.roomFrac)}; best open spot two roads away: ${fmt(s.next)}${portWord(v) ? `; ${portWord(v)}` : ''}</span><br>` +
+          '<span class="text-muted">Click to mark as taken.</span>';
+      }
+      tip.classList.remove('hidden');
+      const x = e.clientX - box.left, y = e.clientY - box.top;
+      tip.style.left = `${Math.min(x + 14, box.width - tip.offsetWidth - 4)}px`;
+      tip.style.top = `${y + 14 + tip.offsetHeight > box.height ? y - tip.offsetHeight - 10 : y + 14}px`;
+    }
+    const highlight = (v: number | null) =>
+      svg.querySelectorAll('.hexp-mark').forEach((m) => m.classList.toggle('is-hl', v !== null && m.getAttribute('data-mark') === String(v)));
+
+    svg.addEventListener('pointermove', (e) => {
+      const t = (e.target as Element).closest('[data-v]');
+      if (t) {
+        const v = Number(t.getAttribute('data-v'));
+        showTip(v, e);
+        highlight(v);
+      } else {
+        tip.classList.add('hidden');
+        highlight(null);
+      }
+    });
+    svg.addEventListener('pointerleave', () => {
+      tip.classList.add('hidden');
+      highlight(null);
+    });
+    svg.addEventListener('click', (e) => {
+      const target = e.target as Element;
+      const vEl = target.closest('[data-v]');
+      if (vEl) {
+        const v = Number(vEl.getAttribute('data-v'));
+        if (taken.has(v)) taken.delete(v);
+        else taken.add(v);
+        statusEl.textContent = taken.has(v) ? 'Marked as taken. Its neighbors are now off limits.' : 'Spot freed.';
+        tip.classList.add('hidden');
+        draw();
+        return;
+      }
+      if (!tool) return;
+      const pEl = target.closest('[data-p]');
+      if (pEl) {
+        const i = Number(pEl.getAttribute('data-p'));
+        const order: Port[] = ['any', ...CROPS];
+        ports[i] = order[(order.indexOf(ports[i]) + 1) % order.length];
+        draw();
+        return;
+      }
+      const hEl = target.closest('[data-h]');
+      if (!hEl) return;
+      const i = Number(hEl.getAttribute('data-h'));
+      if (tool.startsWith('n')) {
+        if (res[i] === 'desert') {
+          statusEl.textContent = 'The desert has no number.';
+          return;
+        }
+        num[i] = Number(tool.slice(1));
+      } else {
+        res[i] = tool as Res;
+        if (res[i] === 'desert') num[i] = 0;
+      }
+      draw();
+    });
+
+    listEl.addEventListener('pointerover', (e) => {
+      const li = (e.target as Element).closest('[data-li]');
+      highlight(li ? Number(li.getAttribute('data-li')) : null);
+    });
+    listEl.addEventListener('pointerleave', () => highlight(null));
+    pairEl.addEventListener('pointerover', (e) => {
+      const li = (e.target as Element).closest('[data-li]');
+      highlight(li ? Number(li.getAttribute('data-li')) : null);
+    });
+    pairEl.addEventListener('pointerleave', () => highlight(null));
+
+    // Tools
+    root.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach((b) =>
+      b.addEventListener('click', () => {
+        tool = tool === b.dataset.tool ? null : b.dataset.tool!;
+        root.querySelectorAll('[data-tool]').forEach((x) => x.setAttribute('aria-pressed', String(x.getAttribute('data-tool') === tool)));
+        statusEl.textContent = tool ? 'Click tiles to apply it. Click the tool again to stop editing.' : 'Click a corner to mark it as taken by another player.';
+        draw();
+      }),
+    );
+    editEl.addEventListener('toggle', () => {
+      if (!editEl.open && tool) {
+        tool = null;
+        root.querySelectorAll('[data-tool]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+        draw();
+      }
+    });
+
+    // Weights
+    const syncSliders = () => {
+      root.querySelectorAll<HTMLInputElement>('[data-weight]').forEach((el) => {
+        const k = el.dataset.weight as WeightKey;
+        el.value = String(weights[k]);
+        root.querySelector(`[data-out="${k}"]`)!.textContent = weights[k].toFixed(1);
+      });
+      root.querySelectorAll('[data-preset]').forEach((b) => {
+        const p = PRESETS[b.getAttribute('data-preset')!];
+        b.setAttribute('aria-pressed', String((Object.keys(p) as WeightKey[]).every((k) => Math.abs(p[k] - weights[k]) < 1e-9)));
+      });
+    };
+    root.querySelectorAll<HTMLInputElement>('[data-weight]').forEach((el) =>
+      el.addEventListener('input', () => {
+        weights = { ...weights, [el.dataset.weight as WeightKey]: Number(el.value) };
+        syncSliders();
+        draw();
+      }),
+    );
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) =>
+      b.addEventListener('click', () => {
+        weights = { ...PRESETS[b.dataset.preset!] };
+        syncSliders();
+        draw();
+      }),
+    );
+
+    root.querySelector('[data-random]')!.addEventListener('click', () => {
+      randomBoard(apartEl.checked);
+      statusEl.textContent = 'New board. Click a corner to mark it as taken by another player.';
+      draw();
+    });
+    root.querySelector('[data-clear-taken]')!.addEventListener('click', () => {
+      taken.clear();
+      statusEl.textContent = 'All spots are open again.';
+      draw();
+    });
+    root.querySelector('[data-copy]')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        statusEl.textContent = 'Link copied. It opens this exact board and taken spots.';
+      } catch {
+        statusEl.textContent = 'Copy failed. The address bar has the link to this board.';
+      }
+    });
+
+    if (!decode(location.hash)) randomBoard(true);
+    syncSliders();
+    draw();
+  }
+
+  document.addEventListener('astro:page-load', setup);
+</script>
