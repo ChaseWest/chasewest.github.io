@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # astro and vite caches (kept out of node_modules)
 .cache/
+
+# Local previews of vault drafts (never committed; drafts live in the vault until approved)
+src/content/posts/_preview/

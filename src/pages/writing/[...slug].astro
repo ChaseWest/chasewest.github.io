@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPublishedPosts, readingMinutes, slugifyTag, type Post } from '../../lib/posts';
+import { getPublishedPosts, postLabel, readingMinutes, slugifyTag, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -20,7 +20,8 @@ interface Props {
 
 const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
-const { title, description, date, updated, tags } = post.data;
+const { title, description, updated, tags } = post.data;
+const label = postLabel(post);
 ---
 
 <BaseLayout title={title} description={description} type="article">
@@ -35,8 +36,9 @@ const { title, description, date, updated, tags } = post.data;
       <aside class="lg:pt-3" data-pagefind-ignore>
         <dl class="flex flex-wrap gap-x-10 gap-y-6 lg:sticky lg:top-10 lg:flex-col">
           <div>
-            <dt class="eyebrow">Published</dt>
-            <dd class="mt-2 text-sm"><FormattedDate date={date} /></dd>
+            <dt class="eyebrow">{label.precision === 'month' ? 'Month' : 'Published'}</dt>
+            <dd class="mt-2 text-sm"><FormattedDate date={label.date} precision={label.precision} /></dd>
+            {label.precision === 'month' && <dd class="mt-1 text-xs text-muted">Written later, looking back</dd>}
           </div>
           {
             updated && (

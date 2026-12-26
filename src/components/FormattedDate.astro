@@ -4,15 +4,18 @@ import { SITE } from '../consts';
 interface Props {
   date: Date;
   style?: 'long' | 'short';
+  /** 'month' shows only the month and year, for posts labeled by month. */
+  precision?: 'day' | 'month';
 }
 
-const { date, style = 'long' } = Astro.props;
+const { date, style = 'long', precision = 'day' } = Astro.props;
 const text = date.toLocaleDateString(SITE.locale, {
   year: 'numeric',
   month: style === 'long' ? 'long' : 'short',
-  day: 'numeric',
+  day: precision === 'day' ? 'numeric' : undefined,
   timeZone: 'UTC',
 });
+const iso = precision === 'month' ? date.toISOString().slice(0, 7) : date.toISOString();
 ---
 
-<time datetime={date.toISOString()}>{text}</time>
+<time datetime={iso}>{text}</time>

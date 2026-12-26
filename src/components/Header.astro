@@ -11,13 +11,13 @@ const isActive = (href: string) => path.startsWith(href);
     <span class="grid size-9 place-items-center rounded-full bg-fg font-display text-base text-bg transition-transform duration-300 group-hover:-rotate-12">CW</span>
     <span class="hidden font-medium tracking-tight sm:inline">{SITE.title}</span>
   </a>
-  <nav class="flex items-center gap-0.5 text-sm sm:gap-1">
+  <nav class="flex items-center text-[0.8125rem] sm:gap-1 sm:text-sm">
     {
       NAV.map(({ href, label }) => (
         <a
           href={href}
           aria-current={isActive(href) ? 'page' : undefined}
-          class="rounded-full px-2.5 py-1.5 text-muted sm:px-3 transition-colors hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:text-fg"
+          class="rounded-full px-1.5 py-1.5 text-muted min-[400px]:px-2 sm:px-3 transition-colors hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:text-fg"
         >
           {label}
         </a>

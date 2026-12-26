@@ -15,6 +15,11 @@ export default defineConfig({
 
   integrations: [mdx(), sitemap()],
 
+  // App icons come from Apple's CDN at build time and are optimized into dist/.
+  image: {
+    remotePatterns: [{ protocol: 'https', hostname: '**.mzstatic.com' }],
+  },
+
   fonts: [
     {
       provider: fontProviders.fontsource(),
