@@ -1,0 +1,78 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects, statusLabel, type Project } from '../../lib/playground';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, description, status, started, link, post, tags } = project.data;
+const startedLabel = started
+  ? new Date(`${started}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  : undefined;
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="pt-10 sm:pt-14 lg:pt-16" data-pagefind-body>
+    <header class="border-b border-border pb-10 sm:pb-12">
+      <a href="/playground/" class="eyebrow rise flex items-center gap-3 hover:text-fg" data-pagefind-ignore><span class="h-px w-8 bg-accent"></span> Playground</a>
+      <h1 class="rise mt-5 max-w-4xl text-balance font-display text-5xl leading-[0.98] tracking-[-0.02em] sm:text-6xl lg:text-7xl" style="--d: 80ms">{title}</h1>
+      <p class="rise mt-5 max-w-2xl text-lg leading-relaxed text-muted" style="--d: 160ms">{description}</p>
+    </header>
+
+    <div class="mt-10 grid gap-8 sm:mt-14 lg:grid-cols-[11rem_minmax(0,44rem)] lg:gap-16">
+      <aside class="lg:pt-3" data-pagefind-ignore>
+        <dl class="flex flex-wrap gap-x-10 gap-y-6 lg:sticky lg:top-10 lg:flex-col">
+          <div>
+            <dt class="eyebrow">Status</dt>
+            <dd class="mt-2 text-sm">{statusLabel[status]}</dd>
+          </div>
+          {
+            startedLabel && (
+              <div>
+                <dt class="eyebrow">Started</dt>
+                <dd class="mt-2 text-sm">{startedLabel}</dd>
+              </div>
+            )
+          }
+          {
+            link && (
+              <div>
+                <dt class="eyebrow">Try it</dt>
+                <dd class="mt-2 text-sm"><a class="underline decoration-border underline-offset-4 hover:decoration-accent" href={link.href}>{link.label}</a></dd>
+              </div>
+            )
+          }
+          {
+            post && (
+              <div>
+                <dt class="eyebrow">Read more</dt>
+                <dd class="mt-2 text-sm"><a class="underline decoration-border underline-offset-4 hover:decoration-accent" href={`/writing/${post}/`}>The post</a></dd>
+              </div>
+            )
+          }
+          {
+            tags.length > 0 && (
+              <div>
+                <dt class="eyebrow">Made with</dt>
+                <dd class="mt-2 text-sm text-muted">{tags.join(', ')}</dd>
+              </div>
+            )
+          }
+        </dl>
+      </aside>
+
+      <div class="prose-site">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>

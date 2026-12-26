@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects, statusLabel } from '../../lib/playground';
+
+const projects = await getProjects();
+const description = 'Things I build to play around and learn. Some ship, some stay experiments.';
+---
+
+<BaseLayout title="Playground" description={description}>
+  <section class="pt-10 sm:pt-14 lg:pt-16" data-pagefind-body>
+    <header class="border-b border-border pb-10 sm:pb-12">
+      <p class="eyebrow rise flex items-center gap-3"><span class="h-px w-8 bg-accent"></span> Side projects</p>
+      <h1 class="rise mt-5 font-display text-6xl leading-[0.95] tracking-[-0.02em] sm:text-7xl lg:text-8xl" style="--d: 80ms">Playground</h1>
+      <p class="rise mt-5 max-w-2xl text-lg leading-relaxed text-muted" style="--d: 160ms">{description}</p>
+    </header>
+
+    <ul class="mt-10 grid gap-4 sm:mt-14 sm:grid-cols-2">
+      {
+        projects.map((p) => (
+          <li>
+            <a href={`/playground/${p.id}/`} class="group flex h-full flex-col rounded-3xl border border-border p-6 transition hover:border-accent">
+              <div class="flex items-center justify-between gap-4">
+                <h2 class="font-display text-3xl leading-tight">{p.data.title}</h2>
+                <span class:list={['shrink-0 rounded-full border px-3 py-1 text-xs', p.data.status === 'live' ? 'border-accent text-fg' : 'border-border text-muted']}>
+                  {statusLabel[p.data.status]}
+                  {p.data.draft && ' · draft'}
+                </span>
+              </div>
+              <p class="mt-3 leading-relaxed text-muted">{p.data.description}</p>
+              {p.data.tags.length > 0 && <p class="mt-auto pt-5 text-xs text-muted">{p.data.tags.join(' · ')}</p>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

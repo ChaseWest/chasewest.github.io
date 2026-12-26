@@ -38,6 +38,7 @@ export const PRODUCTS = {
 
 export const NAV = [
   { href: '/writing/', label: 'Writing' },
+  { href: '/playground/', label: 'Playground' },
   { href: '/now/', label: 'Now' },
   { href: '/uses/', label: 'Uses' },
   { href: '/about/', label: 'About' },

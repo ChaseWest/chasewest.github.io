@@ -1,0 +1,42 @@
+---
+/** Playground demo: American, decimal and percentage odds, converted as you type. */
+const field = 'mt-2 w-full rounded-xl border border-border bg-transparent px-3 py-2 text-lg';
+---
+
+<div class="not-prose my-8 grid gap-4 rounded-3xl border border-border p-6 sm:grid-cols-3" data-odds>
+  <label class="text-sm">American<input data-kind="american" inputmode="numeric" class={field} value="-110" /></label>
+  <label class="text-sm">Decimal<input data-kind="decimal" inputmode="decimal" class={field} /></label>
+  <label class="text-sm">Percentage<input data-kind="percent" inputmode="decimal" class={field} /></label>
+</div>
+
+<script>
+  type Kind = 'american' | 'decimal' | 'percent';
+  // Everything converts through implied probability.
+  const toProb: Record<Kind, (v: number) => number> = {
+    american: (v) => (v < 0 ? -v / (-v + 100) : 100 / (v + 100)),
+    decimal: (v) => 1 / v,
+    percent: (v) => v / 100,
+  };
+  const fromProb: Record<Kind, (p: number) => string> = {
+    american: (p) => {
+      const v = p >= 0.5 ? -(p / (1 - p)) * 100 : ((1 - p) / p) * 100;
+      return (v > 0 ? '+' : '') + Math.round(v);
+    },
+    decimal: (p) => (1 / p).toFixed(2),
+    percent: (p) => (p * 100).toFixed(1),
+  };
+
+  function setup() {
+    const root = document.querySelector('[data-odds]');
+    if (!root) return;
+    const inputs = [...root.querySelectorAll<HTMLInputElement>('input')];
+    const update = (src: HTMLInputElement) => {
+      const p = toProb[src.dataset.kind as Kind](parseFloat(src.value));
+      if (!Number.isFinite(p) || p <= 0 || p >= 1) return;
+      for (const el of inputs) if (el !== src) el.value = fromProb[el.dataset.kind as Kind](p);
+    };
+    inputs.forEach((el) => el.addEventListener('input', () => update(el)));
+    update(inputs[0]);
+  }
+  document.addEventListener('astro:page-load', setup);
+</script>
