@@ -19,7 +19,7 @@ export const career = [
     team: 'Better Collective',
     teamHref: PRODUCTS.betterCollective,
     pos: 'Director of Engineering',
-    notes: 'One React Native stack across brands, iOS Live Activities, over-the-air releases',
+    notes: 'One React Native stack across brands, iOS Live Activities, over-the-air updates',
   },
   {
     seasons: '2021–24',

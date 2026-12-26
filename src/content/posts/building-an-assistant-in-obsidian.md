@@ -14,7 +14,7 @@ It also writes code. I write a plan as a note and click Queue, and a few agents 
 
 I only use it because I trust what it writes. The model copies numbers from sources but never calculates them; plain code does the math. Anything outside the vault asks first, and if the permission gate is down, the answer is no. Every AI call is logged with its cost.
 
-It hasn't always worked. My first big review found that 95% of the spend had gone to the assistant building itself. In November it stopped for my approval 38 times across 28 runs, and I sent none of them back. So I simplified it: stop only for a decision only I can make, and get close to a plain Claude Code session on cost and quality, or stop. Since then 14 of 16 multi-step plans have landed, at a few dollars a run.
+It hasn't always worked. My first big review found that 95% of the spend had gone to the assistant building itself. In November it stopped for my approval 38 times across 28 runs, and I sent none of them back. So I simplified it: stop only for a decision only I can make, and get close to a plain Claude Code session on cost and quality, or stop.
 
 The best change I made was deleting things. By October it also tracked fantasy football, prediction markets, family plans, goals and a task board. I took them all out. Adding a feature with AI is cheap. Keeping it costs attention and tokens every day.
 
