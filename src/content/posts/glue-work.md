@@ -10,6 +10,7 @@ Tanya Reilly's talk [Being Glue](https://noidea.dog/glue) names the work that ho
 
 I love this kind of work. Over the last few years it's meant:
 
+- 1:1s with my peers, which I set up when I first moved into management, to learn what was and wasn't working on their teams.
 - A mobile sync that started with one team in 2023 and became a weekly meeting across the US and Europe.
 - A regular sync with mobile teams across the company, so teams building similar apps on similar stacks could share what they knew.
 - An [engineering book club](/writing/engineering-book-club/), lightning talks, a mobile architecture talk series and [hack days](/writing/running-hack-days/) twice a year.
@@ -23,7 +24,7 @@ I didn't build it. My part started in late 2024, when I set up a regular sync be
 
 ## Why it's slow
 
-The hard parts weren't technical. Getting people to talk openly takes trust, and trust takes time. Architecture work takes time away from features, and getting stakeholders to agree to that time is its own kind of glue work.
+From the outside, this work can look like very little is happening, which is part of why it goes unrecognized. The hard parts weren't technical. Getting people to talk openly takes trust, and trust takes time. Architecture work takes time away from features, and getting stakeholders to agree to that time is its own kind of glue work.
 
 It's worth it. Those syncs opened up discussions that wouldn't have happened otherwise, and they're how I've come to understand the people on other teams and the constraints they work under.
 

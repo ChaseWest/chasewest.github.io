@@ -11,6 +11,8 @@ import Chart from '../../components/post/Chart.astro';
 
 We decided to [rebuild the Action Network app](/writing/rebuilding-action-network-on-expo/) on Expo, and in March I started it myself, with Claude Code. The team rolled onto it in April, and by June everyone was building the app that way.
 
+Starting it myself also got me back into the code. As my role spread across more teams and more meetings, I'd drifted further from the codebase than I liked. AI has made it realistic to work deep in it again, especially with years of knowing the whole stack.
+
 ## Before the code
 
 Most of the early work came before any code. I spent a few weeks going through the old app and documenting every screen and what it did, along with the business logic and constraints behind it. That paid off quickly. Claude would sometimes recommend something we'd already tried and moved away from, and having that domain knowledge to steer it was vital.
@@ -51,3 +53,5 @@ By the end of the year, more than half of the app's merged pull requests were AI
 <Chart name="ai-share" />
 
 We're spending much more time planning and testing, and we're getting to the point where the code is an artifact of the product. Reading it line by line is becoming rare. Understanding the architecture choices, and why things are done a certain way, matters more than ever.
+
+It also changes what's worth trying. Front-end designs and variants are cheap to build now, which makes far more A/B testing realistic, and I want to run a lot more of it in 2027.
