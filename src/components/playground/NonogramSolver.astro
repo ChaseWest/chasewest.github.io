@@ -1,0 +1,415 @@
+---
+/**
+ * Playground demo: a nonogram solver you can step through. For each row or column it
+ * tries every way the clue's runs could fit and keeps the cells every option agrees
+ * on; when no line can move, it guesses and backs out if the guess breaks a line.
+ * The pictures are original, and each was checked to have exactly one solution. "Draw your own" makes clues from a drawing.
+ */
+const puzzles = {
+  Heart: ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'],
+  Mushroom: ['...####...', '.########.', '##.####.##', '##########', '.#.#..#.#.', '...####...', '...#..#...', '...####...'],
+  Dino: [
+    '.........####..',
+    '........######.',
+    '........##.###.',
+    '........#######',
+    '........####...',
+    '.......#####...',
+    '#.....######...',
+    '##...#######...',
+    '.###########...',
+    '..#########....',
+    '...##..##......',
+    '...##..##......',
+  ],
+};
+---
+
+<div class="nono not-prose my-8 rounded-3xl border border-border p-5 sm:p-6" data-nono data-puzzles={JSON.stringify(puzzles)}>
+  <div class="flex flex-wrap gap-2" role="group" aria-label="Puzzle">
+    {Object.keys(puzzles).map((name) => <button type="button" data-pick={name} class="rounded-full border border-border px-3 py-1 text-xs text-muted hover:border-accent hover:text-fg">{name}</button>)}
+    <button type="button" data-pick="draw" class="rounded-full border border-border px-3 py-1 text-xs text-muted hover:border-accent hover:text-fg">Draw your own</button>
+  </div>
+
+  <div class="mt-5 overflow-x-auto"><div data-board class="inline-block"></div></div>
+
+  <p class="mt-4 min-h-[3rem] text-sm leading-relaxed" data-status aria-live="polite"></p>
+
+  <div class="mt-2 flex flex-wrap items-center gap-2">
+    <button type="button" data-act="step" class="rounded-full border border-border px-4 py-1.5 text-sm hover:border-accent">Step</button>
+    <button type="button" data-act="play" class="rounded-full border border-border px-4 py-1.5 text-sm hover:border-accent">Play</button>
+    <button type="button" data-act="reset" class="rounded-full border border-border px-4 py-1.5 text-sm hover:border-accent">Reset</button>
+    <button type="button" data-act="solve-drawing" class="hidden rounded-full bg-accent px-4 py-1.5 text-sm text-accent-fg">Solve this</button>
+    <button type="button" data-act="clear-drawing" class="hidden rounded-full border border-border px-4 py-1.5 text-sm hover:border-accent">Clear</button>
+    <label class="ml-auto flex items-center gap-2 text-xs text-muted">Speed <input type="range" min="1" max="20" value="6" data-speed /></label>
+  </div>
+</div>
+
+<style is:global>
+  /* Global: the board is built in the browser, so scoped styles would miss it. Every rule is under .nono. */
+  .nono [data-board] table {
+    border-collapse: collapse;
+  }
+  .nono td {
+    padding: 0;
+  }
+  .nono .cell {
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    color: var(--color-muted);
+    transition: background-color 120ms;
+  }
+  .nono .cell.filled {
+    background: var(--color-fg);
+    border-color: var(--color-fg);
+  }
+  .nono .cell.empty::after {
+    content: '·';
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .nono .cell.focus:not(.filled) {
+    background: color-mix(in oklab, var(--color-accent) 14%, transparent);
+  }
+  .nono .cell.guess {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  .nono .cell.draw {
+    cursor: pointer;
+  }
+  .nono .clue {
+    font-family: var(--font-jetbrains-mono, ui-monospace), monospace;
+    font-size: 0.65rem;
+    color: var(--color-muted);
+    line-height: 1.2;
+  }
+  .nono .clue.col {
+    vertical-align: bottom;
+    text-align: center;
+    padding-bottom: 0.25rem;
+  }
+  .nono .clue.row {
+    text-align: right;
+    padding-right: 0.4rem;
+    white-space: nowrap;
+  }
+  .nono .clue.focus {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+  .nono tr > td:nth-child(5n + 2) .cell {
+    border-left-color: var(--color-muted);
+  }
+  .nono tr:nth-child(5n + 2) .cell {
+    border-top-color: var(--color-muted);
+  }
+</style>
+
+<script>
+  type Cell = -1 | 0 | 1; // unknown, empty, filled
+  type Focus = { kind: 'row' | 'col'; index: number } | { kind: 'cell'; r: number; c: number } | null;
+  type Step = { grid: Cell[]; focus: Focus; text: string; guess?: [number, number] };
+
+  const MAX_STEPS = 4000;
+
+  function cluesOf(cells: boolean[]): number[] {
+    const out: number[] = [];
+    let run = 0;
+    for (const f of cells) {
+      if (f) run++;
+      else if (run) (out.push(run), (run = 0));
+    }
+    if (run) out.push(run);
+    return out.length ? out : [0];
+  }
+
+  /** Every placement of the clue's runs that fits the known cells. Returns the settled line and how many placements fit. */
+  function solveLine(clue: number[], line: Cell[]): { line: Cell[]; ways: number } | null {
+    const n = line.length;
+    const runs = clue[0] === 0 ? [] : clue;
+    const canFill = new Array(n).fill(false);
+    const canEmpty = new Array(n).fill(false);
+    let ways = 0;
+    const starts: number[] = [];
+    const minRest = (b: number) => runs.slice(b).reduce((s, x) => s + x, 0) + Math.max(runs.length - b - 1, 0);
+
+    const record = () => {
+      ways++;
+      const filled = new Array(n).fill(false);
+      runs.forEach((len, b) => {
+        for (let i = starts[b]; i < starts[b] + len; i++) filled[i] = true;
+      });
+      filled.forEach((f, i) => (f ? (canFill[i] = true) : (canEmpty[i] = true)));
+    };
+    const rec = (b: number, pos: number) => {
+      if (ways > 200000) return;
+      if (b === runs.length) {
+        for (let i = pos; i < n; i++) if (line[i] === 1) return;
+        record();
+        return;
+      }
+      const len = runs[b];
+      for (let s = pos; s + minRest(b) <= n; s++) {
+        if (s > pos && line[s - 1] === 1) break; // a filled cell would be left uncovered
+        let ok = true;
+        for (let i = s; i < s + len; i++) if (line[i] === 0) ok = false;
+        if (s + len < n && line[s + len] === 1) ok = false;
+        if (!ok) continue;
+        starts[b] = s;
+        rec(b + 1, s + len + 1);
+      }
+    };
+    rec(0, 0);
+    if (ways === 0) return null;
+    return { line: line.map((v, i) => (v !== -1 ? v : canFill[i] && !canEmpty[i] ? 1 : canEmpty[i] && !canFill[i] ? 0 : -1)) as Cell[], ways };
+  }
+
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+  /** Solves from a blank grid, logging every step for playback. */
+  function solve(rows: number[][], cols: number[][]): Step[] {
+    const R = rows.length;
+    const C = cols.length;
+    const steps: Step[] = [];
+    const getLine = (g: Cell[], kind: 'row' | 'col', i: number) => (kind === 'row' ? g.slice(i * C, i * C + C) : Array.from({ length: R }, (_, r) => g[r * C + i]));
+    const setLine = (g: Cell[], kind: 'row' | 'col', i: number, line: Cell[]) =>
+      line.forEach((v, j) => (kind === 'row' ? (g[i * C + j] = v) : (g[j * C + i] = v)));
+
+    // Returns false on a contradiction.
+    const propagate = (g: Cell[]): boolean => {
+      const queue: ['row' | 'col', number][] = [...rows.map((_, i) => ['row', i] as ['row', number]), ...cols.map((_, i) => ['col', i] as ['col', number])];
+      const queued = new Set(queue.map(([k, i]) => `${k}${i}`));
+      while (queue.length && steps.length < MAX_STEPS) {
+        const [kind, i] = queue.shift()!;
+        queued.delete(`${kind}${i}`);
+        const before = getLine(g, kind, i);
+        const res = solveLine(kind === 'row' ? rows[i] : cols[i], before);
+        const name = `${kind === 'row' ? 'Row' : 'Column'} ${i + 1}`;
+        if (!res) {
+          steps.push({ grid: [...g], focus: { kind, index: i }, text: `${name} can't fit its clue anymore.` });
+          return false;
+        }
+        const changed = res.line.reduce<number>((n, v, j) => (v !== before[j] ? n + 1 : n), 0);
+        if (!changed) continue;
+        setLine(g, kind, i, res.line);
+        const clue = (kind === 'row' ? rows[i] : cols[i]).join(' ');
+        steps.push({
+          grid: [...g],
+          focus: { kind, index: i },
+          text: `${name} (${clue}): ${plural(changed, 'cell settles', 'cells settle')}. ${res.ways === 1 ? 'Only one way fits' : `${res.ways.toLocaleString()} ways fit`}, and ${res.ways === 1 ? 'it decides' : 'all of them agree on'} ${changed === 1 ? 'that cell' : 'those cells'}.`,
+        });
+        res.line.forEach((v, j) => {
+          if (v === before[j]) return;
+          const cross: ['row' | 'col', number] = kind === 'row' ? ['col', j] : ['row', j];
+          const key = `${cross[0]}${cross[1]}`;
+          if (!queued.has(key)) (queue.push(cross), queued.add(key));
+        });
+      }
+      return true;
+    };
+
+    const search = (g: Cell[]): Cell[] | null => {
+      if (!propagate(g)) return null;
+      const u = g.indexOf(-1);
+      if (u === -1 || steps.length >= MAX_STEPS) return g;
+      const r = Math.floor(u / C);
+      const c = u % C;
+      const tryG = [...g];
+      tryG[u] = 1;
+      steps.push({ grid: [...tryG], focus: { kind: 'cell', r, c }, guess: [r, c], text: `Stuck: no row or column can make progress. Guess that row ${r + 1}, column ${c + 1} is filled and see what follows.` });
+      const solved = search(tryG);
+      if (solved) return solved;
+      const back = [...g];
+      back[u] = 0;
+      steps.push({ grid: [...back], focus: { kind: 'cell', r, c }, text: `That guess broke a line, so back out: row ${r + 1}, column ${c + 1} must be empty.` });
+      return search(back);
+    };
+
+    const start = new Array<Cell>(R * C).fill(-1);
+    steps.push({ grid: [...start], focus: null, text: 'Each clue lists the runs of filled cells in that row or column, in order. Press Step or Play.' });
+    const done = search(start);
+    steps.push({ grid: done ?? steps[steps.length - 1].grid, focus: null, text: done ? `Solved in ${plural(steps.length - 1, 'step', 'steps')}.` : 'No picture fits these clues.' });
+    return steps;
+  }
+
+  /** Counts solutions up to 2, to warn when a drawing's clues fit more than one picture. */
+  function countSolutions(rows: number[][], cols: number[][]): number {
+    const R = rows.length;
+    const C = cols.length;
+    let count = 0;
+    const settle = (g: Cell[]): boolean => {
+      let moved = true;
+      while (moved) {
+        moved = false;
+        for (let i = 0; i < R; i++) {
+          const res = solveLine(rows[i], g.slice(i * C, i * C + C));
+          if (!res) return false;
+          res.line.forEach((v, j) => v !== g[i * C + j] && ((g[i * C + j] = v), (moved = true)));
+        }
+        for (let j = 0; j < C; j++) {
+          const res = solveLine(cols[j], Array.from({ length: R }, (_, r) => g[r * C + j]));
+          if (!res) return false;
+          res.line.forEach((v, r) => v !== g[r * C + j] && ((g[r * C + j] = v), (moved = true)));
+        }
+      }
+      return true;
+    };
+    const dfs = (g: Cell[]) => {
+      if (count > 1 || !settle(g)) return;
+      const u = g.indexOf(-1);
+      if (u === -1) return void count++;
+      for (const v of [1, 0] as Cell[]) {
+        const n = [...g];
+        n[u] = v;
+        dfs(n);
+      }
+    };
+    dfs(new Array<Cell>(R * C).fill(-1));
+    return count;
+  }
+
+  function setup() {
+    const root = document.querySelector<HTMLElement>('[data-nono]');
+    if (!root) return;
+    const puzzles: Record<string, string[]> = JSON.parse(root.dataset.puzzles!);
+    const board = root.querySelector<HTMLElement>('[data-board]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const btn = (a: string) => root.querySelector<HTMLButtonElement>(`[data-act="${a}"]`)!;
+    const speed = root.querySelector<HTMLInputElement>('[data-speed]')!;
+
+    let rows: number[][] = [];
+    let cols: number[][] = [];
+    let steps: Step[] = [];
+    let at = 0;
+    let timer = 0;
+    let drawing: boolean[] | null = null;
+    let drawSize = { R: 10, C: 10 };
+
+    const stop = () => {
+      clearInterval(timer);
+      timer = 0;
+      btn('play').textContent = 'Play';
+    };
+
+    const paint = () => {
+      const R = rows.length || drawSize.R;
+      const C = cols.length || drawSize.C;
+      const step = steps[at];
+      const f = step?.focus ?? null;
+      let html = '<table><tr><td></td>';
+      for (let j = 0; j < C; j++) {
+        const on = f && ((f.kind === 'col' && f.index === j) || (f.kind === 'cell' && f.c === j));
+        html += `<td class="clue col${on ? ' focus' : ''}">${drawing ? '' : (cols[j] ?? []).join('<br>')}</td>`;
+      }
+      html += '</tr>';
+      for (let i = 0; i < R; i++) {
+        const onRow = f && ((f.kind === 'row' && f.index === i) || (f.kind === 'cell' && f.r === i));
+        html += `<tr><td class="clue row${onRow ? ' focus' : ''}">${drawing ? '' : (rows[i] ?? []).join(' ')}</td>`;
+        for (let j = 0; j < C; j++) {
+          const k = i * C + j;
+          let cls = 'cell';
+          if (drawing) cls += ` draw${drawing[k] ? ' filled' : ''}`;
+          else {
+            const v = step.grid[k];
+            cls += v === 1 ? ' filled' : v === 0 ? ' empty' : '';
+            const inFocus = f && ((f.kind === 'row' && f.index === i) || (f.kind === 'col' && f.index === j));
+            if (inFocus) cls += ' focus';
+            if (step.guess && step.guess[0] === i && step.guess[1] === j) cls += ' guess';
+          }
+          html += `<td><div class="${cls}" data-k="${k}"></div></td>`;
+        }
+        html += '</tr>';
+      }
+      board.innerHTML = html + '</table>';
+      if (!drawing) status.textContent = `${step.text}${at > 0 && at < steps.length - 1 ? ` (step ${at} of ${steps.length - 1})` : ''}`;
+    };
+
+    const load = (picture: string[]) => {
+      stop();
+      drawing = null;
+      const cells = picture.map((row) => [...row].map((ch) => ch === '#'));
+      rows = cells.map(cluesOf);
+      cols = cells[0].map((_, j) => cluesOf(cells.map((row) => row[j])));
+      steps = solve(rows, cols);
+      at = 0;
+      ['step', 'play', 'reset'].forEach((a) => btn(a).classList.remove('hidden'));
+      ['solve-drawing', 'clear-drawing'].forEach((a) => btn(a).classList.add('hidden'));
+      paint();
+    };
+
+    const startDrawing = () => {
+      stop();
+      rows = [];
+      cols = [];
+      steps = [];
+      drawing = new Array(drawSize.R * drawSize.C).fill(false);
+      ['step', 'play', 'reset'].forEach((a) => btn(a).classList.add('hidden'));
+      ['solve-drawing', 'clear-drawing'].forEach((a) => btn(a).classList.remove('hidden'));
+      status.textContent = 'Click cells to draw a picture, then Solve this. The solver only sees the clues.';
+      paint();
+    };
+
+    board.addEventListener('click', (e) => {
+      if (!drawing) return;
+      const k = (e.target as HTMLElement).dataset.k;
+      if (k === undefined) return;
+      drawing[Number(k)] = !drawing[Number(k)];
+      paint();
+    });
+
+    btn('solve-drawing').addEventListener('click', () => {
+      if (!drawing || !drawing.some(Boolean)) return void (status.textContent = 'Draw something first.');
+      const { R, C } = drawSize;
+      const picture = Array.from({ length: R }, (_, i) => drawing!.slice(i * C, i * C + C).map((f) => (f ? '#' : '.')).join(''));
+      const cells = picture.map((row) => [...row].map((ch) => ch === '#'));
+      const many = countSolutions(cells.map(cluesOf), cells[0].map((_, j) => cluesOf(cells.map((row) => row[j])))) > 1;
+      load(picture);
+      if (many) {
+        steps[0].text = 'More than one picture fits these clues, so the solver may find a different one than you drew. Press Step or Play.';
+        paint();
+      }
+    });
+    btn('clear-drawing').addEventListener('click', startDrawing);
+
+    btn('step').addEventListener('click', () => {
+      stop();
+      if (at < steps.length - 1) (at++, paint());
+    });
+    btn('reset').addEventListener('click', () => {
+      stop();
+      at = 0;
+      paint();
+    });
+    btn('play').addEventListener('click', () => {
+      if (timer) return stop();
+      if (at >= steps.length - 1) at = 0;
+      btn('play').textContent = 'Pause';
+      const tick = () => {
+        if (at >= steps.length - 1) return stop();
+        at++;
+        paint();
+      };
+      timer = window.setInterval(tick, 1000 / Number(speed.value));
+    });
+    speed.addEventListener('input', () => {
+      if (!timer) return;
+      clearInterval(timer);
+      timer = 0;
+      btn('play').click();
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) =>
+      b.addEventListener('click', () => (b.dataset.pick === 'draw' ? startDrawing() : load(puzzles[b.dataset.pick!]))),
+    );
+    document.addEventListener('astro:before-swap', stop, { once: true });
+    load(puzzles.Heart);
+  }
+
+  document.addEventListener('astro:page-load', setup);
+</script>

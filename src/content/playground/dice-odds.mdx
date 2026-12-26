@@ -1,0 +1,16 @@
+---
+title: Dice odds
+description: Type a roll, like 3d6 or two d20s keeping the highest, and see the chance of every total.
+status: building
+started: 2026-12
+tags: [TypeScript, SVG]
+order: 50
+---
+
+import DiceOdds from '../../components/playground/DiceOdds.astro';
+
+Board games and tabletop RPGs run on dice. Type a roll and see how likely every total is, then set "At least" to see your chances of hitting a number.
+
+<DiceOdds />
+
+Add dice and numbers with `+` and `-`, like `1d20+1d4+2`. `kh` keeps the highest dice and `kl` the lowest, so `2d20kh1` is rolling with advantage and `4d6kh3` drops the lowest of four. The math is exact, not simulated.

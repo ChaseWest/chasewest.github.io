@@ -1,0 +1,266 @@
+---
+/**
+ * Playground demo: type a roll (3d6, 1d20+1d4+2, 2d20kh1, 4d6kh3) and see the exact
+ * chance of every total. Bars at or above the "At least" value are highlighted.
+ * Colors were checked with the dataviz palette validator (light on #faf9f6, dark on
+ * #0c0d0f): the gray is the deliberate "not highlighted" state.
+ */
+const presets = [
+  { label: '2d6', expr: '2d6' },
+  { label: '3d6', expr: '3d6' },
+  { label: '1d20', expr: '1d20' },
+  { label: 'Advantage', expr: '2d20kh1' },
+  { label: '4d6, drop lowest', expr: '4d6kh3' },
+];
+---
+
+<div class="dice not-prose my-8 rounded-3xl border border-border p-5 sm:p-6" data-dice>
+  <div class="flex flex-wrap items-end gap-4">
+    <label class="text-sm">
+      Roll
+      <input data-expr value="2d6" spellcheck="false" autocomplete="off" class="mt-2 block w-48 rounded-xl border border-border bg-transparent px-3 py-2 font-mono text-lg" />
+    </label>
+    <label class="text-sm">
+      At least
+      <input data-at type="number" class="mt-2 block w-24 rounded-xl border border-border bg-transparent px-3 py-2 font-mono text-lg" />
+    </label>
+    <p class="pb-2 text-sm text-muted" data-headline aria-live="polite"></p>
+  </div>
+  <div class="mt-3 flex flex-wrap gap-2">
+    {presets.map((p) => <button type="button" data-preset={p.expr} class="rounded-full border border-border px-3 py-1 text-xs text-muted hover:border-accent hover:text-fg">{p.label}</button>)}
+  </div>
+  <p class="mt-4 text-sm text-red-600" data-error hidden></p>
+
+  <dl class="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-sm" data-stats></dl>
+
+  <div class="relative mt-4" data-plot>
+    <svg class="block w-full" role="img" data-svg></svg>
+    <div class="pointer-events-none absolute z-10 hidden rounded-lg border border-border bg-surface px-3 py-2 text-xs shadow-sm" data-tip></div>
+  </div>
+
+  <details class="mt-4 text-sm">
+    <summary class="cursor-pointer text-muted hover:text-fg">Show as a table</summary>
+    <table class="mt-3 w-full max-w-sm font-mono text-xs" data-table></table>
+  </details>
+</div>
+
+<style>
+  .dice {
+    --bar-on: #1f4fd1;
+    --bar-off: #8a877f;
+  }
+  :global([data-theme='dark']) .dice {
+    --bar-on: #5a8cf0;
+    --bar-off: #6b6963;
+  }
+</style>
+
+<script>
+  type Dist = Map<number, number>; // total -> probability
+
+  const MAX_OUTCOMES = 2_000_000;
+
+  /** Exact distribution of one NdM term, optionally keeping the highest or lowest K dice. */
+  function termDist(n: number, sides: number, keep?: { k: number; high: boolean }): Dist {
+    if (!keep || keep.k >= n) {
+      let d: Dist = new Map([[0, 1]]);
+      for (let i = 0; i < n; i++) {
+        const next: Dist = new Map();
+        for (const [t, p] of d) for (let f = 1; f <= sides; f++) next.set(t + f, (next.get(t + f) ?? 0) + p / sides);
+        d = next;
+      }
+      return d;
+    }
+    if (sides ** n > MAX_OUTCOMES) throw new Error(`${n}d${sides} with keep is too many rolls to list exactly.`);
+    const d: Dist = new Map();
+    const p = 1 / sides ** n;
+    const roll = new Array<number>(n).fill(1);
+    for (;;) {
+      const kept = [...roll].sort((a, b) => (keep.high ? b - a : a - b)).slice(0, keep.k);
+      const t = kept.reduce((a, b) => a + b, 0);
+      d.set(t, (d.get(t) ?? 0) + p);
+      let i = 0;
+      while (i < n && roll[i] === sides) roll[i++] = 1;
+      if (i === n) break;
+      roll[i]++;
+    }
+    return d;
+  }
+
+  function combine(a: Dist, b: Dist, sign: 1 | -1): Dist {
+    const out: Dist = new Map();
+    for (const [x, px] of a) for (const [y, py] of b) out.set(x + sign * y, (out.get(x + sign * y) ?? 0) + px * py);
+    return out;
+  }
+
+  /** Parses "3d6+1d4-2", "2d20kh1", "4d6kl3", "d8". */
+  function parse(expr: string): Dist {
+    const src = expr.replace(/\s+/g, '').toLowerCase();
+    if (!src) throw new Error('Type a roll, like 3d6.');
+    const re = /([+-])?(?:(\d*)d(\d+)(?:k([hl])(\d+))?|(\d+))/y;
+    let dist: Dist = new Map([[0, 1]]);
+    let pos = 0;
+    let first = true;
+    while (pos < src.length) {
+      re.lastIndex = pos;
+      const m = re.exec(src);
+      if (!m || (!first && !m[1])) throw new Error(`I can't read "${src.slice(pos)}". Try 3d6+2 or 2d20kh1.`);
+      const sign = m[1] === '-' ? -1 : 1;
+      let term: Dist;
+      if (m[3]) {
+        const n = m[2] ? parseInt(m[2], 10) : 1;
+        const sides = parseInt(m[3], 10);
+        if (n < 1 || n > 100 || sides < 2 || sides > 1000) throw new Error('Keep it to 1-100 dice with 2-1000 sides.');
+        const keep = m[4] ? { k: parseInt(m[5], 10), high: m[4] === 'h' } : undefined;
+        if (keep && keep.k < 1) throw new Error('Keep at least one die.');
+        term = termDist(n, sides, keep);
+      } else {
+        term = new Map([[parseInt(m[6], 10), 1]]);
+      }
+      dist = combine(dist, term, sign as 1 | -1);
+      if (dist.size > 5000) throw new Error('That roll has too many possible totals to chart.');
+      pos = re.lastIndex;
+      first = false;
+    }
+    return dist;
+  }
+
+  const pct = (p: number) => (p >= 0.995 ? '100' : p < 0.001 && p > 0 ? '<0.1' : (p * 100).toFixed(1)) + '%';
+  const oneIn = (p: number) => (p > 0 && p < 0.5 ? ` · about 1 in ${Math.round(1 / p)}` : '');
+
+  function render(root: HTMLElement, dist: Dist, atLeast: number) {
+    const totals = [...dist.keys()].sort((a, b) => a - b);
+    const min = totals[0];
+    const max = totals[totals.length - 1];
+    const xs: number[] = [];
+    for (let t = min; t <= max; t++) xs.push(t);
+    const ps = xs.map((t) => dist.get(t) ?? 0);
+    const mean = xs.reduce((s, t, i) => s + t * ps[i], 0);
+    const sd = Math.sqrt(xs.reduce((s, t, i) => s + (t - mean) ** 2 * ps[i], 0));
+    const peak = Math.max(...ps);
+    const mode = xs[ps.indexOf(peak)];
+    const pAtLeast = xs.reduce((s, t, i) => (t >= atLeast ? s + ps[i] : s), 0);
+
+    root.querySelector('[data-headline]')!.textContent = `${pct(pAtLeast)} chance of ${atLeast} or more${oneIn(pAtLeast)}`;
+    root.querySelector('[data-stats]')!.innerHTML = [
+      ['Range', `${min} to ${max}`],
+      ['Average', mean.toFixed(2)],
+      ['Most likely', `${mode} (${pct(peak)})`],
+      ['Spread (SD)', sd.toFixed(2)],
+    ]
+      .map(([k, v]) => `<div><dt class="text-xs uppercase tracking-wide text-muted">${k}</dt><dd class="mt-1 font-mono">${v}</dd></div>`)
+      .join('');
+
+    // Chart geometry. One series, so no legend; the headline names the highlight.
+    const svg = root.querySelector<SVGSVGElement>('[data-svg]')!;
+    const W = Math.max(svg.clientWidth || 640, 280);
+    const H = 220;
+    const pad = { l: 40, r: 8, t: 10, b: 26 };
+    const iw = W - pad.l - pad.r;
+    const ih = H - pad.t - pad.b;
+    const step = iw / xs.length;
+    const gap = xs.length > 120 ? 0 : 2;
+    const bw = Math.max(step - gap, 1);
+    const yMax = peak * 1.08;
+    const y = (p: number) => pad.t + ih - (p / yMax) * ih;
+    const ticks = [0, 0.5, 1].map((f) => f * peak);
+    const labelEvery = Math.ceil(xs.length / Math.max(Math.floor(iw / 28), 1));
+    const r = Math.min(4, bw / 2);
+
+    let out = '';
+    for (const tp of ticks) {
+      const ty = y(tp);
+      out += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${ty}" y2="${ty}" stroke="var(--color-border)" stroke-width="1" />`;
+      out += `<text x="${pad.l - 6}" y="${ty + 4}" text-anchor="end" font-size="11" fill="var(--color-muted)">${(tp * 100).toFixed(tp * 100 < 10 ? 1 : 0)}%</text>`;
+    }
+    xs.forEach((t, i) => {
+      const x = pad.l + i * step + gap / 2;
+      const top = y(ps[i]);
+      const h = pad.t + ih - top;
+      const fill = t >= atLeast ? 'var(--bar-on)' : 'var(--bar-off)';
+      if (h > 0.5) {
+        const rr = Math.min(r, h);
+        // Rounded data end at the top, square at the baseline.
+        out += `<path d="M${x},${pad.t + ih} V${top + rr} Q${x},${top} ${x + rr},${top} H${x + bw - rr} Q${x + bw},${top} ${x + bw},${top + rr} V${pad.t + ih} Z" fill="${fill}" />`;
+      }
+      out += `<rect x="${pad.l + i * step}" y="${pad.t}" width="${step}" height="${ih}" fill="transparent" data-i="${i}" />`;
+      if (i % labelEvery === 0) out += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--color-muted)">${t}</text>`;
+    });
+    out += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${pad.t + ih}" y2="${pad.t + ih}" stroke="var(--color-muted)" stroke-width="1" />`;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('height', String(H));
+    svg.setAttribute('aria-label', `Chance of each total from ${min} to ${max}; the most likely total is ${mode}.`);
+    svg.innerHTML = out;
+
+    const tip = root.querySelector<HTMLElement>('[data-tip]')!;
+    svg.onmousemove = (e) => {
+      const target = (e.target as Element).closest('[data-i]');
+      if (!target) return void tip.classList.add('hidden');
+      const i = Number(target.getAttribute('data-i'));
+      tip.innerHTML = `<span class="font-mono">${xs[i]}</span>: ${pct(ps[i])}${oneIn(ps[i])}`;
+      tip.classList.remove('hidden');
+      const box = root.querySelector<HTMLElement>('[data-plot]')!.getBoundingClientRect();
+      const left = Math.min(e.clientX - box.left + 12, box.width - tip.offsetWidth - 4);
+      tip.style.left = `${Math.max(left, 0)}px`;
+      tip.style.top = `${Math.max(e.clientY - box.top - 40, 0)}px`;
+    };
+    svg.onmouseleave = () => tip.classList.add('hidden');
+
+    root.querySelector('[data-table]')!.innerHTML =
+      '<thead><tr><th class="text-left font-normal text-muted">Total</th><th class="text-right font-normal text-muted">Chance</th><th class="text-right font-normal text-muted">At least this</th></tr></thead><tbody>' +
+      xs
+        .map((t, i) => {
+          const tail = ps.slice(i).reduce((a, b) => a + b, 0);
+          return `<tr${t >= atLeast ? ' class="font-semibold"' : ''}><td>${t}</td><td class="text-right">${pct(ps[i])}</td><td class="text-right">${pct(tail)}</td></tr>`;
+        })
+        .join('') +
+      '</tbody>';
+  }
+
+  function setup() {
+    const root = document.querySelector<HTMLElement>('[data-dice]');
+    if (!root) return;
+    const exprEl = root.querySelector<HTMLInputElement>('[data-expr]')!;
+    const atEl = root.querySelector<HTMLInputElement>('[data-at]')!;
+    const errEl = root.querySelector<HTMLElement>('[data-error]')!;
+    let dist: Dist | null = null;
+    let lastExpr = '';
+
+    const update = (fromExpr: boolean) => {
+      try {
+        if (fromExpr || !dist) {
+          dist = parse(exprEl.value);
+          if (exprEl.value !== lastExpr) {
+            // New roll: start "at least" just above the average.
+            const totals = [...dist.entries()];
+            const mean = totals.reduce((s, [t, p]) => s + t * p, 0);
+            atEl.value = String(Math.ceil(mean));
+            lastExpr = exprEl.value;
+          }
+        }
+        errEl.hidden = true;
+        render(root, dist, Number(atEl.value));
+      } catch (e) {
+        errEl.textContent = (e as Error).message;
+        errEl.hidden = false;
+      }
+    };
+
+    exprEl.addEventListener('input', () => update(true));
+    atEl.addEventListener('input', () => update(false));
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) =>
+      b.addEventListener('click', () => {
+        exprEl.value = b.dataset.preset!;
+        update(true);
+      }),
+    );
+    let raf = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => dist && render(root, dist, Number(atEl.value)));
+    }).observe(root.querySelector('[data-plot]')!);
+    update(true);
+  }
+
+  document.addEventListener('astro:page-load', setup);
+</script>

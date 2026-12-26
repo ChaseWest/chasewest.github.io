@@ -47,7 +47,7 @@ const playground = defineCollection({
       .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'started must be YYYY-MM')
       .optional(),
     /** Where to try it, when it lives somewhere else (an app store, a repo). */
-    link: z.object({ label: z.string(), href: z.string().url() }).optional(),
+    link: z.object({ label: z.string(), href: z.url() }).optional(),
     /** Slug of a related post under /writing/. */
     post: z.string().optional(),
     tags: z.array(z.string()).default([]),

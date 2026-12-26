@@ -1,0 +1,16 @@
+---
+title: Logic puzzle solver
+description: Watch a nonogram get solved one row or column at a time, or draw your own and see if the clues are enough.
+status: building
+started: 2026-12
+tags: [TypeScript]
+order: 60
+---
+
+import NonogramSolver from '../../components/playground/NonogramSolver.astro';
+
+A nonogram's clues say how long each run of filled cells is in that row or column. The solver works the way I'd step through a bug: take one line, try every way its runs could fit, and keep only the cells every option agrees on. Then move to the lines that just changed.
+
+<NonogramSolver />
+
+When no line can make progress, it guesses a cell and backs out if the guess breaks something. Draw your own picture to see whether its clues are enough to get it back.
