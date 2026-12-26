@@ -1,5 +1,4 @@
 ---
-import Calls from '../components/Calls.astro';
 import CareerTable from '../components/CareerTable.astro';
 import PostList from '../components/PostList.astro';
 import Scorebug from '../components/Scorebug.astro';
@@ -8,7 +7,6 @@ import { Image } from 'astro:assets';
 import { LINKS, PRODUCTS } from '../consts';
 import { appGroups } from '../data/apps';
 import { getApps } from '../lib/appstore';
-import { calls } from '../data/calls';
 import { getPublishedPosts } from '../lib/posts';
 import { getProjects, statusLabel } from '../lib/playground';
 
@@ -144,21 +142,6 @@ const store = 'inline-flex items-center rounded-full border border-border px-3 p
       }
     </div>
   </section>
-
-  <!-- Calls (shown once there are real ones in src/data/calls.ts) -->
-  {
-    calls.length > 0 && (
-      <section class="pt-20 lg:pt-24">
-        <div class="flex flex-wrap items-end justify-between gap-6">
-          <h2 class="font-display text-4xl tracking-tight sm:text-5xl">Calls</h2>
-          <p class="max-w-sm text-sm text-muted">Predictions I've put a number on. I'll mark them right or wrong when they resolve.</p>
-        </div>
-        <div class="mt-8">
-          <Calls />
-        </div>
-      </section>
-    )
-  }
 
   <!-- Playground + Career -->
   <section class="grid gap-5 pt-20 lg:grid-cols-[minmax(0,22rem)_1fr] lg:items-start lg:pt-24">
