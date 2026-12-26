@@ -19,6 +19,8 @@ export interface AppEntry {
   /** Google Play package name, when there's an Android app. */
   android?: string;
   site?: string;
+  /** Id of a post about this app (its file name in src/content/posts); the card links to it. */
+  post?: string;
   featured?: boolean;
   fallback: { rating: number; count: number };
 }
@@ -32,6 +34,7 @@ export const apps: AppEntry[] = [
     ios: 1083677479,
     android: 'com.sportsaction.action',
     site: 'https://www.actionnetwork.com',
+    post: 'rebuilding-action-network-on-expo',
     featured: true,
     fallback: { rating: 4.76, count: 40645 },
   },
@@ -42,6 +45,7 @@ export const apps: AppEntry[] = [
       'Follow betting creators, find daily profit boosts and build custom parlays. First commit to both app stores in about three months.',
     ios: 6800790450,
     android: 'com.bc.playbook',
+    post: 'playbook-in-three-months',
     featured: true,
     fallback: { rating: 4.87, count: 829 },
   },

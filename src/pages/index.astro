@@ -10,7 +10,10 @@ import { getApps } from '../lib/appstore';
 import { getPublishedPosts } from '../lib/posts';
 import { getProjects, statusLabel } from '../lib/playground';
 
-const posts = (await getPublishedPosts()).slice(0, 4);
+const allPosts = await getPublishedPosts();
+const posts = allPosts.slice(0, 4);
+/** The published post an app card links to, if it has one. */
+const postFor = (id?: string) => (id ? allPosts.find((p) => p.id === id) : undefined);
 
 const projects = (await getProjects()).slice(0, 3);
 
@@ -78,6 +81,12 @@ const store = 'inline-flex items-center rounded-full border border-border px-3 p
               </a>
             </div>
             <p class="mt-4 max-w-md text-muted">{app.blurb}</p>
+            {postFor(app.post) && (
+              <p class="mt-3 text-sm">
+                <span class="text-muted">The story: </span>
+                <a class={link} href={`/writing/${app.post}/`}>{postFor(app.post)!.data.title}</a>
+              </p>
+            )}
             <div class="mt-auto flex flex-wrap gap-2 pt-6">
               <a class={store} href={app.iosUrl}>App Store</a>
               {app.androidUrl && <a class={store} href={app.androidUrl}>Google Play</a>}
@@ -110,6 +119,11 @@ const store = 'inline-flex items-center rounded-full border border-border px-3 p
                     </a>
                   </div>
                   <p class="mt-1 text-sm leading-snug text-muted">{app.blurb}</p>
+                  {postFor(app.post) && (
+                    <p class="mt-1 text-sm">
+                      <a class={link} href={`/writing/${app.post}/`}>{postFor(app.post)!.data.title}</a>
+                    </p>
+                  )}
                   <p class="mt-2 flex gap-3 font-score text-xs font-semibold uppercase tracking-[0.1em] text-muted">
                     <a href={app.iosUrl} class="hover:text-fg">App Store</a>
                     {app.androidUrl && <a href={app.androidUrl} class="hover:text-fg">Google Play</a>}
