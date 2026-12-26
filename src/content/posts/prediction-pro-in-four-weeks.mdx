@@ -6,14 +6,26 @@ month: 2026-10
 tags: [Web, Prediction markets, Engineering leadership]
 ---
 
+import Timeline from '../../components/post/Timeline.astro';
+
+
 [Prediction Pro](https://predictionpro.com) is a site for prediction market tools, news and research. We had an empty repo on September 18 and a deadline that wasn't going to move: the US midterms on November 3.
 
 My part was owning it for engineering: the kickoff, the weekly check-ins and the calls on scope. The team did the building, across the backend and the front end.
 
 We kept the stack boring on purpose: Next.js and React in TypeScript, hosted on Vercel, with a headless CMS for articles. The repo had guides for AI agents from its first week.
 
+<Timeline
+  caption="From an empty repo to election day, to scale. The site was live four weeks in; the election features followed."
+  start="2026-09-14"
+  end="2026-11-07"
+  items={[
+    { at: '2026-09-18', label: 'Sep 18', text: 'An empty repo' },
+    { at: '2026-10-18', to: '2026-10-31', label: 'Late October', text: 'The election features ship' },
+    { at: '2026-11-03', label: 'Nov 3', text: 'The US midterms' },
+  ]}
+/>
+
 The election features shipped in the last two weeks of October: a balance-of-power view, paths to a majority, scenarios you can share, a payout calculator and odds for individual races. We cut a deep link feature late, when it wasn't going to be ready.
 
 We made one trade-off out loud. The team iterated fast to make things work before the election, on the understanding that we'd take the time to do things properly afterward. Some of those shortcuts showed up right up to election day. We're working through that cleanup now, which is the part of a deadline project that's easy to skip.
-
-What's the shortest real deadline you've shipped against, and did you go back and clean up after?

@@ -18,6 +18,9 @@
   --up: #3ddc84;
   --down: #ff6b5f;
   --live: #ff3b30;
+  /* Chart bars and lines: the series color, and gray for a "before" baseline. */
+  --bar-on: #5a8cf0;
+  --bar-off: #6b6963;
 }
 
 :root[data-theme="light"] {
@@ -34,6 +37,8 @@
   --up: #0f8a4a;
   --down: #c62828;
   --live: #e0261b;
+  --bar-on: #1f4fd1;
+  --bar-off: #8a877f;
 }
 
 @theme inline {

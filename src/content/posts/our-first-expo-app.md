@@ -4,6 +4,7 @@ description: The FantasyLabs fantasy football app, a small first step in a strat
 date: 2025-08-01
 month: 2025-08
 tags: [Mobile, Expo, React Native, Engineering leadership]
+series: platform
 ---
 
 The [FantasyLabs](https://www.fantasylabs.com) fantasy football app went live on August 28, just ahead of the NFL season, with rankings, projections and tools for best ball and season-long leagues. It's built on [Expo](https://expo.dev), and it's our first big lean into an Expo stack.
@@ -15,5 +16,3 @@ It took about six months from planning in February to launch, with a beta for su
 What Expo gave us was consistency. Dependencies are easier to reason about across projects, upgrades are much smoother, and moving between projects is quicker because they're built the same way.
 
 Everything we learned here, and on the projects after it, went into rebuilding the Action Network app the next spring.
-
-What would make you start your next app on Expo, or not?

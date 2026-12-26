@@ -1,0 +1,45 @@
+---
+/**
+ * A boxes-and-arrows diagram for posts: columns left to right, every box in a
+ * column feeding the next column. Stacks top to bottom on phones. Plain HTML,
+ * so the text stays selectable and readable at any width.
+ */
+export interface FlowBox {
+  title: string;
+  note?: string;
+  /** The column's main box: filled with the accent. */
+  accent?: boolean;
+}
+interface Props {
+  columns: { label?: string; boxes: FlowBox[] }[];
+  caption?: string;
+}
+const { columns, caption } = Astro.props;
+---
+
+<figure class="post-flow not-prose my-10 rounded-3xl border border-border bg-surface p-5 sm:p-6">
+  <div class="flex flex-col items-stretch gap-2 md:flex-row md:items-center">
+    {
+      columns.map((c, ci) => (
+        <>
+          {ci > 0 && (
+            <span class="flow-arrow self-center font-score text-xl leading-none text-muted" aria-hidden="true">
+              <span class="hidden md:inline">→</span>
+              <span class="md:hidden">↓</span>
+            </span>
+          )}
+          <div class="flex min-w-0 flex-1 flex-col gap-2">
+            {c.label && <p class="font-score text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{c.label}</p>}
+            {c.boxes.map((b) => (
+              <div class:list={['rounded-2xl border px-3.5 py-2.5', b.accent ? 'border-transparent bg-accent text-accent-fg' : 'border-border bg-[var(--bg)]']}>
+                <p class="text-sm font-semibold leading-snug">{b.title}</p>
+                {b.note && <p class:list={['mt-0.5 text-xs leading-snug', b.accent ? 'opacity-85' : 'text-muted']}>{b.note}</p>}
+              </div>
+            ))}
+          </div>
+        </>
+      ))
+    }
+  </div>
+  {caption && <figcaption class="mt-4 text-sm text-muted">{caption}</figcaption>}
+</figure>

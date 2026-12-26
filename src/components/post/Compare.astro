@@ -1,0 +1,45 @@
+---
+/**
+ * A small table for posts: options side by side, from/to shifts, a decision
+ * rule. The first column is the row's name; `highlight` marks the row we chose.
+ */
+interface Props {
+  head: string[];
+  rows: string[][];
+  /** Index of the row to mark, e.g. the option we picked. */
+  highlight?: number;
+  caption?: string;
+}
+const { head, rows, highlight, caption } = Astro.props;
+---
+
+<figure class="post-compare not-prose my-10">
+  <div class="overflow-x-auto rounded-3xl border border-border bg-surface">
+    <table class="w-full border-collapse text-left text-[0.95rem] leading-snug">
+      <thead>
+        <tr class="border-b border-border font-score text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+          {head.map((h, i) => <th scope="col" class:list={['px-4 py-3 font-semibold', i === 0 && 'pl-5', i === head.length - 1 && 'pr-5']}>{h}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r, ri) => (
+            <tr class:list={['border-b border-border last:border-0', ri === highlight && 'bg-accent/[0.08]']}>
+              {r.map((cell, i) =>
+                i === 0 ? (
+                  <th scope="row" class="py-3.5 pl-5 pr-4 align-top font-semibold">
+                    {ri === highlight && <span class="mr-2 inline-block size-2 rounded-full bg-accent align-middle" aria-hidden="true" />}
+                    {cell}
+                  </th>
+                ) : (
+                  <td class:list={['px-4 py-3.5 align-top text-muted', i === r.length - 1 && 'pr-5']}>{cell}</td>
+                ),
+              )}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  {caption && <figcaption class="mt-3 text-sm text-muted">{caption}</figcaption>}
+</figure>

@@ -6,7 +6,19 @@ month: 2025-04
 tags: [Mobile, Quality, Engineering leadership]
 ---
 
+import StatTiles from '../../components/post/StatTiles.astro';
+
+
 In March I wrote down what healthy looks like for our mobile apps. We wanted a baseline, so that if something went wrong we'd know what normal was and could act when we'd left it. It came down to four numbers.
+
+<StatTiles
+  tiles={[
+    { value: '99.9%+', label: 'Crash-free users', note: 'The floor we hold' },
+    { value: '7 days', label: 'Releases with no patch', note: 'Counted over each release’s first week' },
+    { value: 'Trend', label: 'Test coverage', note: 'Watched for direction, after years of moving fast' },
+    { value: '24h', label: 'Time to fix a critical issue', note: 'From report to a fix in users’ hands' },
+  ]}
+/>
 
 **Crash-free users.** The obvious one. We hold above 99.9%.
 
@@ -19,5 +31,3 @@ In March I wrote down what healthy looks like for our mobile apps. We wanted a b
 I set up Crashlytics and Grafana dashboards for them, and the teams went through them in a weekly review. The habit of looking mattered as much as the numbers. Going through them every week got the whole team looking at metrics, and it's how we caught release issues early and noticed when a rate spiked and was worth investigating.
 
 The numbers have lasted. The meetings have changed since, and we added alert thresholds, so a spike finds us instead of waiting for the next review.
-
-What would your team's four be?

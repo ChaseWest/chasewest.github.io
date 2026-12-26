@@ -15,5 +15,3 @@ When we relaunched it as Friday sessions that summer, we loosened the format. Ar
 We picked each session's facilitator with a die roll. It kept things random, and as an avid D&D player, I'm not short on dice.
 
 In the spring of 2024 we moved the club into the company-wide Slack so engineers from other teams could join, and it ran eight more sessions through early August. Then org changes, a busy time of year and plenty else put it on hiatus.
-
-What's the last thing your team read together?

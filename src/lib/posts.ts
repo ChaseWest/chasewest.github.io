@@ -49,3 +49,11 @@ export function readingMinutes(body: string | undefined): number {
   const words = (body ?? '').trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 230));
 }
+
+/** Series a post can belong to (`series:` in its frontmatter). */
+export const SERIES: Record<NonNullable<Post['data']['series']>, { title: string; blurb: string }> = {
+  platform: {
+    title: 'One mobile platform',
+    blurb: 'Moving our brands onto one React Native architecture, from the first small app to the payoff.',
+  },
+};

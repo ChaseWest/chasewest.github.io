@@ -13,5 +13,3 @@ Our favorites at the table are Scrabble, Catan and Love Letter, which the kids e
 One bug has stuck with me for years. We moved the Android version of our early React Native Action app to Hermes, the JavaScript engine built for React Native, and some sorting stopped behaving the way it had. The cause was the 0 case. A sort comparator returns a negative number, a positive number or 0, and 0 means "these two are equal." Hermes handled that case differently than JavaScriptCore, the engine we'd been on, so code that had worked for years quietly changed behavior.
 
 That's what made it a puzzle. Nothing in our code had changed, only the engine running it.
-
-What's on your table this month?

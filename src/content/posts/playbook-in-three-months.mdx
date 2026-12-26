@@ -1,0 +1,48 @@
+---
+title: Scoping and shipping Playbook
+description: From a scoping doc on July 10 to both app stores on November 18, with an MVP that barely changed, because the platform was already there.
+date: 2026-11-01
+month: 2026-11
+tags: [Product, Mobile, React Native, AI]
+series: platform
+---
+
+import Timeline from '../../components/post/Timeline.astro';
+
+For most of my career, mobile has been the slow part. The web ships on Tuesday and the app catches up after a build, a review and a release. With [Playbook](https://apps.apple.com/us/app/playbook-sports-betting/id6800790450) it went the other way.
+
+<Timeline
+  caption="Playbook in 2026, from the scoping doc to its first updates."
+  start="2026-07-01"
+  end="2026-12-10"
+  items={[
+    { at: '2026-07-10', label: 'Jul 10', text: 'Scoping doc written' },
+    { at: '2026-07-15', label: 'Jul 15', text: 'MVP locked in a PRD' },
+    { at: '2026-08-06', label: 'Aug 6', text: 'First commit' },
+    { at: '2026-08-06', to: '2026-11-18', label: 'Aug to Nov', text: 'Building, about three months', minor: true },
+    { at: '2026-11-18', label: 'Nov 18', text: 'Live on the App Store, with Android alongside' },
+    { at: '2026-12-02', label: 'Dec 2', text: 'Four updates shipped in the first two weeks' },
+  ]}
+/>
+
+## Scoping
+
+I scoped Playbook myself. The scoping doc went out on July 10, and the MVP was locked in a PRD five days later. The plan was always a feed of community picks from betting creators, coming in from the bets they already share through our bot. The PRD kept it small, with one line I kept coming back to: "build the best possible version of exactly these."
+
+Most of the work was deciding what to leave out. The first version had no accounts or login, no personalized recommendations and no in-app purchases, and it launched in the US only.
+
+The estimate was short. Odds, boost widgets and deep links into sportsbooks already existed in our other apps, so the front end came out at two to four weeks. The long pole was never going to be code. It was legal review and app store approval for a betting app. The doc called the build "the easy 20%."
+
+## Building
+
+The first commit landed on August 6. Most of the code came from one engineer. My part was early: the scoping, helping architect the app, and the shared mobile architecture we'd been moving our brands toward.
+
+That architecture did most of the work. Our apps share Expo, common packages and one build and release pipeline, so builds, releases, push, analytics and store setup were solved before day one. Screens like odds and sportsbook links came from the [Action Network app](/writing/rebuilding-action-network-on-expo/). And AI is very good at iterating in React Native: describe a change, look at it, adjust, repeat.
+
+## When the app isn't the bottleneck
+
+So the app was often ready before the product decisions, content and backend work it depended on. That's a good problem, and a new one for mobile. When the app isn't the bottleneck, leading mobile means helping with whatever is: clearer specs, earlier API contracts, faster decisions.
+
+The MVP barely changed along the way. With a little time to spare, we even added a Bet Bot beta. Playbook reached both stores on November 18, shipped four updates in its first two weeks and holds a 4.9 rating on both.
+
+Nobody celebrates a shared build pipeline, but the next app gets it for free.

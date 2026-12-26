@@ -1,0 +1,37 @@
+---
+/**
+ * Two panels side by side: how something looked before and after a change.
+ * Each panel is a mock of the UI line, not a screenshot: a label, the line's
+ * name and the value as it displays.
+ */
+interface Panel {
+  tag: string;
+  name: string;
+  value: string;
+  note?: string;
+}
+interface Props {
+  before: Panel;
+  after: Panel;
+  caption?: string;
+}
+const { before, after, caption } = Astro.props;
+---
+
+<figure class="post-ba not-prose my-10">
+  <div class="grid gap-3 sm:grid-cols-2">
+    {
+      [before, after].map((p, i) => (
+        <div class:list={['rounded-3xl border p-5', i === 1 ? 'border-accent bg-accent/[0.06]' : 'border-border bg-surface']}>
+          <p class="font-score text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{p.tag}</p>
+          <div class="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-border bg-[var(--bg)] px-4 py-3">
+            <span class="text-sm font-medium">{p.name}</span>
+            <span class:list={['score text-2xl leading-none', i === 1 && 'text-accent']}>{p.value}</span>
+          </div>
+          {p.note && <p class="mt-3 text-sm text-muted">{p.note}</p>}
+        </div>
+      ))
+    }
+  </div>
+  {caption && <figcaption class="mt-3 text-sm text-muted">{caption}</figcaption>}
+</figure>

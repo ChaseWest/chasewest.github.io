@@ -1,0 +1,47 @@
+---
+title: Replacing CodePush
+description: Microsoft retired App Center on March 31, so we moved our over-the-air updates onto our own AWS setup.
+date: 2025-03-01
+month: 2025-03
+tags: [Mobile, React Native, Releases]
+---
+
+import Compare from '../../components/post/Compare.astro';
+import Flow from '../../components/post/Flow.astro';
+
+Microsoft retired App Center, and CodePush with it, on March 31. Our app shipped its over-the-air fixes through CodePush, so we had a deadline we didn't pick.
+
+Over-the-air updates matter because they skip app review. New versions were reaching about 90% of users within days, and the replacement had to at least match that.
+
+## The options
+
+<Compare
+  head={['Option', 'What we found']}
+  highlight={2}
+  rows={[
+    ['EAS Update', 'Expo’s hosted service would have worked, but it’s priced by monthly active users, and at our size that got expensive.'],
+    ['Build our own', 'The front runner for a while, since we already had the infrastructure.'],
+    ['Hot Updater', 'An open-source project that did much of what we’d have built anyway.'],
+  ]}
+  caption="The marked row is the one we picked."
+/>
+
+We picked [Hot Updater](https://github.com/gronxb/hot-updater) and use it to push our update bundles to S3 behind CloudFront, plus a small amount of glue code in the app to pull the latest one.
+
+<Flow
+  caption="The setup. The bucket stays private; only CloudFront can read it."
+  columns={[
+    { boxes: [{ title: 'CI', note: 'Builds and uploads the update bundle' }] },
+    { boxes: [{ title: 'S3', note: 'Private bucket of update bundles' }] },
+    { boxes: [{ title: 'CloudFront', note: 'The only way in to the bucket', accent: true }] },
+    { boxes: [{ title: 'The app', note: 'A little glue code pulls the latest bundle' }] },
+  ]}
+/>
+
+The AWS side was new to a lot of the team. A colleague ran weekly AWS sessions as an internal course to help everyone learn it, and the setup that keeps the update bucket private behind CloudFront came straight out of those.
+
+## The switch
+
+It shipped in our March release, alongside a React Native upgrade, and the switch was clean. Within a week we needed it: a bug with nested modals was breaking alerts in settings, and the fix went out over the air. By April it was part of our CI pipeline and CodePush was gone. Adoption of new versions moved closer to 99%.
+
+My part was the decision, the architecture and the plan, then some of the building and testing. On a team this small, everyone wears a few hats.

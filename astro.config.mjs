@@ -19,6 +19,15 @@ export default defineConfig({
   redirects: {
     '/now/': '/playground/',
     '/uses/': '/playground/this-site/',
+    // Posts merged, moved or cut in the 2026-12-27 blog revisit.
+    '/writing/scoping-playbook/': '/writing/playbook-in-three-months/',
+    '/writing/starting-a-rebuild-with-claude-code/': '/writing/building-an-app-with-claude-code/',
+    '/writing/three-months-of-ai-on-the-team/': '/writing/building-an-app-with-claude-code/',
+    '/writing/one-codebase-many-newsrooms/': '/writing/glue-work/',
+    '/writing/how-i-keep-learning/': '/about/',
+    '/writing/watch-dogs/': '/about/',
+    '/writing/our-family-calendar/': '/playground/squaddle/',
+    '/writing/too-many-app-store-accounts/': '/writing/',
   },
 
   // App icons come from Apple's CDN at build time and are optimized into dist/.

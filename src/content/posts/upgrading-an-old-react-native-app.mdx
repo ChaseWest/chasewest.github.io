@@ -1,0 +1,51 @@
+---
+title: Upgrading a five-year-old React Native app
+description: SvenskaFans goes from React Native 0.63 to 0.78 in one jump, and why we pin our dependencies.
+date: 2025-11-01
+month: 2025-11
+tags: [Mobile, React Native]
+---
+
+import Timeline from '../../components/post/Timeline.astro';
+
+
+This month the [SvenskaFans](https://www.svenskafans.com) app went from React Native 0.63, released in 2020, to 0.78. That's five years of upgrades in one jump.
+
+<Timeline
+  caption="Every React Native release from 0.63 to 0.82. The gray dots before 0.78 are the 14 versions the app jumped over in one go; the ones after it are still ahead."
+  start="2020-06-01"
+  end="2025-12-31"
+  ticks="year"
+  items={[
+    { at: '2020-07-08', label: 'Jul 2020', text: 'React Native 0.63, where the app sat' },
+    { at: '2021-03-12', label: 'Mar 2021', text: 'React Native 0.64', minor: true },
+    { at: '2021-08-17', label: 'Aug 2021', text: 'React Native 0.65', minor: true },
+    { at: '2021-10-01', label: 'Oct 2021', text: 'React Native 0.66', minor: true },
+    { at: '2022-01-18', label: 'Jan 2022', text: 'React Native 0.67', minor: true },
+    { at: '2022-03-30', label: 'Mar 2022', text: 'React Native 0.68', minor: true },
+    { at: '2022-06-22', label: 'Jun 2022', text: 'React Native 0.69', minor: true },
+    { at: '2022-09-05', label: 'Sep 2022', text: 'React Native 0.70', minor: true },
+    { at: '2023-01-12', label: 'Jan 2023', text: 'React Native 0.71', minor: true },
+    { at: '2023-06-21', label: 'Jun 2023', text: 'React Native 0.72', minor: true },
+    { at: '2023-12-06', label: 'Dec 2023', text: 'React Native 0.73', minor: true },
+    { at: '2024-04-22', label: 'Apr 2024', text: 'React Native 0.74', minor: true },
+    { at: '2024-08-14', label: 'Aug 2024', text: 'React Native 0.75', minor: true },
+    { at: '2024-10-23', label: 'Oct 2024', text: 'React Native 0.76', minor: true },
+    { at: '2025-01-21', label: 'Jan 2025', text: 'React Native 0.77', minor: true },
+    { at: '2025-02-19', label: 'Feb 2025', text: 'React Native 0.78, where the upgrade landed' },
+    { at: '2025-04-08', label: 'Apr 2025', text: 'React Native 0.79', minor: true },
+    { at: '2025-06-12', label: 'Jun 2025', text: 'React Native 0.80', minor: true },
+    { at: '2025-08-12', label: 'Aug 2025', text: 'React Native 0.81', minor: true },
+    { at: '2025-10-08', label: 'Oct 2025', text: 'React Native 0.82, the first that runs only on the new architecture' },
+  ]}
+/>
+
+The app came to us through an acquisition, and it sat for a while without being a priority. Every release it skipped made the next upgrade bigger.
+
+The work itself was mostly patience. Every package update had to be tried on iOS and Android against the new React Native version, and each one could break something the app already did. Some packages were no longer maintained at all and had to be replaced. It was trial and error, and it was tedious.
+
+My part was keeping it moving. We'd been through similar upgrades on other apps, so I helped plan it, helped test, and was a sounding board when an obscure package issue came up, so nobody stayed stuck for long.
+
+It's a good argument for a rule we adopted on our main app early this year: pin every dependency to an exact version, so a package can't change underneath you between two builds of the same code. Upgrades only happen when you choose them. The catch is that you have to keep choosing them, or you end up five years behind.
+
+It isn't finished. A few old dependencies still keep the app off React Native's new architecture, and 0.82, out a month before we landed on 0.78, is the first version that runs only on it. So the next upgrade means replacing them too.

@@ -23,6 +23,8 @@ const posts = defineCollection({
       .optional(),
     updated: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
+    /** Posts that tell one story across several, listed together at the end of each. Names in lib/posts.ts. */
+    series: z.enum(['platform']).optional(),
     draft: z.boolean().default(false),
   }),
 });

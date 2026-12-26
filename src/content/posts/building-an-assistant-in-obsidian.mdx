@@ -6,9 +6,21 @@ month: 2026-12
 tags: [AI, Agents, Obsidian, Engineering leadership]
 ---
 
+import Flow from '../../components/post/Flow.astro';
+
+
 A lot of my job is connecting things. The PR that merged yesterday is the one we discussed in a 1:1 last week. Tuesday's planning decision never made it into a ticket. Calendar, notes, GitHub, Jira and a pile of newsletters each hold a piece, and my memory was doing the joining. In February I started building something better: an Obsidian plugin that runs on Claude.
 
 Each morning it writes a Kickoff into my daily note with my meetings, prep for each one and anything urgent. The next morning a Recap covers the day before. Before a 1:1 it adds what that person has shipped since we last talked. It collects action items and decisions I write anywhere, and matches people by email instead of first name.
+
+<Flow
+  caption="What goes in, and what lands in the daily note."
+  columns={[
+    { label: 'In', boxes: [{ title: 'Calendar' }, { title: 'Meeting notes' }, { title: 'GitHub and Jira' }, { title: 'Newsletters' }] },
+    { boxes: [{ title: 'The plugin', note: 'Runs on Claude. Plain code does the math; anything outside the vault asks first.', accent: true }] },
+    { label: 'Out', boxes: [{ title: 'Kickoff', note: 'Meetings, prep for each, anything urgent' }, { title: '1:1 prep', note: 'What they shipped since we last talked' }, { title: 'Recap', note: 'The day before' }] },
+  ]}
+/>
 
 I only use it because I trust what it writes. The model copies numbers from sources but never calculates them; plain code does the math. Anything outside the vault asks first, and if the permission gate is down, the answer is no. Every AI call is logged with its cost.
 

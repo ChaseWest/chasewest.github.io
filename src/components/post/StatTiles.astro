@@ -1,0 +1,23 @@
+---
+/** A row of stat tiles for posts, in the scorebug style: a big value, a label, a note. */
+interface Props {
+  tiles: { value: string; label: string; note?: string }[];
+  caption?: string;
+}
+const { tiles, caption } = Astro.props;
+---
+
+<figure class="post-tiles not-prose my-10">
+  <dl class="grid grid-cols-2 gap-3 md:grid-cols-4">
+    {
+      tiles.map((t) => (
+        <div class="flex flex-col rounded-3xl border border-border bg-surface p-4">
+          <dt class="order-2 mt-3 text-sm font-semibold leading-snug">{t.label}</dt>
+          <dd class="score order-1 text-3xl leading-none">{t.value}</dd>
+          {t.note && <dd class="order-3 mt-1 text-xs leading-snug text-muted">{t.note}</dd>}
+        </div>
+      ))
+    }
+  </dl>
+  {caption && <figcaption class="mt-3 text-sm text-muted">{caption}</figcaption>}
+</figure>
