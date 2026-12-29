@@ -3,7 +3,7 @@
  * Broadcast-style score bug: the home page's identity card. The season and week
  * are worked out at build time, and the site rebuilds daily, so they stay current.
  */
-import { PRODUCTS } from '../consts';
+import { PRODUCTS, SITE } from '../consts';
 import { career, currentSeason, statLine as baseStats } from '../data/career';
 import { getApps } from '../lib/appstore';
 
@@ -35,7 +35,7 @@ const week = isoWeek(new Date());
   <div class="flex items-center justify-between gap-4 px-6 pb-5 pt-5">
     <div class="min-w-0">
       <p class="font-score text-3xl font-bold uppercase leading-none tracking-[0.02em]">Chase West</p>
-      <p class="mt-2 truncate text-sm text-muted">{current.pos}</p>
+      <p class="mt-2 truncate text-sm text-muted">{SITE.role}</p>
     </div>
     <a
       href={PRODUCTS.betterCollective}
@@ -58,7 +58,10 @@ const week = isoWeek(new Date());
     }
   </dl>
 
-  <p class="px-6 py-3 font-score text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
-    RTG <a href={statLine[2].href} class="underline decoration-border underline-offset-2 hover:text-fg">App Store</a> · CF% crash-free sessions
-  </p>
+  <ul class="grid grid-cols-2 gap-x-4 gap-y-1 px-6 py-3.5 font-score text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+    <li>AI% co-authored PRs</li>
+    <li>PRD products</li>
+    <li>RTG <a href={statLine[2].href} class="underline decoration-border underline-offset-2 hover:text-fg">App Store</a></li>
+    <li>CF% crash-free sessions</li>
+  </ul>
 </aside>

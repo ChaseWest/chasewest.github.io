@@ -1,0 +1,92 @@
+---
+/**
+ * Selected work on the home page: three projects, each as the problem, the
+ * decision and the result, with one headline number in the scorebug style.
+ * Numbers are public ratings or percentages.
+ */
+import { Image } from 'astro:assets';
+import { getApps } from '../lib/appstore';
+import { getPublishedPosts } from '../lib/posts';
+
+const apps = await getApps();
+const posts = await getPublishedPosts();
+const an = apps.find((a) => a.name === 'Action Network')!;
+const pb = apps.find((a) => a.name === 'Playbook')!;
+
+const cases = [
+  {
+    title: 'Rebuilding the Action Network app',
+    app: an,
+    stat: '4.7★',
+    statLabel: 'on Google Play, up from 2.9 before the rebuild',
+    problem: 'Compliance changes due on a fixed date, a small team, and an aging React Native app full of custom native code and unmaintained packages.',
+    decision: 'Patching the old app was estimated at about the same as replacing it. We rebuilt it on Expo, with full feature parity due before the NFL season.',
+    result: `Version 7.0 shipped on schedule on August 31, followed by a release every two weeks. Crash-free sessions stay above 99.9%, and it holds ${an.stars} on the App Store.`,
+    post: an.post,
+  },
+  {
+    title: 'Making AI part of how the team ships',
+    stat: '55%',
+    statLabel: 'of the main app’s merged pull requests AI co-authored, up from 29% in August',
+    problem: 'Agents write code quickly. They also duplicate functions, open oversized pull requests and sometimes force a fix into the wrong part of the stack.',
+    decision: 'Put the rules in the repo and keep improving them: planning docs before a feature, agent guides while building it, and a written review rubric before it merges.',
+    result: 'Every developer and every AI tool starts from the same place, and reviewers spend their time on what needs a person. Under 0.2% of merged changes have been reverted.',
+    post: 'building-an-app-with-claude-code',
+  },
+  {
+    title: 'Scoping and shipping Playbook',
+    app: pb,
+    stat: '3 months',
+    statLabel: 'from first commit to both app stores',
+    problem: 'A new betting app, where legal and store review would take longer than the code.',
+    decision: 'Lock a small first version early, with no accounts and no purchases, and build it on the platform our other apps already share.',
+    result: `The plan barely changed on the way to launch. Four updates shipped in the first two weeks, and it holds ${pb.stars} on the App Store.`,
+    post: pb.post,
+  },
+];
+
+const store = 'inline-flex items-center rounded-full border border-border px-3 py-1 text-sm transition hover:border-fg';
+---
+
+<ol class="divide-y divide-border border-y border-border">
+  {
+    cases.map((c) => {
+      const post = posts.find((p) => p.id === c.post);
+      return (
+        <li class="grid gap-x-14 gap-y-7 py-10 lg:grid-cols-[13rem_1fr] lg:py-12">
+          <div>
+            <p class="score whitespace-nowrap text-6xl leading-none text-accent">{c.stat}</p>
+            <p class="mt-3 max-w-60 text-sm leading-snug text-muted">{c.statLabel}</p>
+          </div>
+          <div>
+            <h3 class="flex items-center gap-3.5 font-display text-3xl leading-tight tracking-tight sm:text-[2rem]">
+              {c.app?.icon && <Image src={c.app.icon} alt="" width={40} height={40} class="size-10 shrink-0 rounded-[10px] border border-border" />}
+              {post ? <a href={`/writing/${post.id}/`} class="transition-colors hover:text-accent">{c.title}</a> : c.title}
+            </h3>
+            <dl class="mt-6 grid gap-x-8 gap-y-5 md:grid-cols-3">
+              {[
+                ['The problem', c.problem],
+                ['The decision', c.decision],
+                ['The result', c.result],
+              ].map(([k, v]) => (
+                <div>
+                  <dt class="eyebrow">{k}</dt>
+                  <dd class="mt-2 text-[15px] leading-relaxed">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <div class="mt-7 flex flex-wrap items-center gap-2">
+              {post && (
+                <a class={store} href={`/writing/${post.id}/`} aria-label={`Read the story: ${post.data.title}`}>
+                  Read the story
+                </a>
+              )}
+              {c.app && <a class={store} href={c.app.iosUrl}>App Store</a>}
+              {c.app?.androidUrl && <a class={store} href={c.app.androidUrl}>Google Play</a>}
+            </div>
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>

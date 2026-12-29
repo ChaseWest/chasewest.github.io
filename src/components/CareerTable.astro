@@ -11,7 +11,7 @@ import { career, currentSeason, firstYear, teams } from '../data/career';
     career.map((row, i) => (
       <li class:list={['px-5 py-4', i === 0 && 'bg-accent/[0.07] first:rounded-t-3xl']}>
         <div class="flex items-baseline justify-between gap-4">
-          <a href={row.teamHref} class="font-medium !no-underline">{row.team}</a>
+          {row.teamHref ? <a href={row.teamHref} class="font-medium !no-underline">{row.team}</a> : <span class="font-medium">{row.team}</span>}
           <span class:list={['score whitespace-nowrap text-base', i === 0 && 'text-accent']}>{row.seasons}</span>
         </div>
         <p class="mt-0.5 font-score text-xs font-semibold uppercase tracking-[0.1em] text-muted">{row.pos}</p>
@@ -40,7 +40,7 @@ import { career, currentSeason, firstYear, teams } from '../data/career';
         career.map((row, i) => (
           <tr class:list={['border-b border-border last:border-0', i === 0 && 'bg-accent/[0.07]']}>
             <td class:list={['score whitespace-nowrap py-4 pl-6 pr-4 text-lg', i === 0 && 'text-accent']}>{row.seasons}</td>
-            <td class="whitespace-nowrap px-4 py-4 font-medium"><a href={row.teamHref} class="!no-underline">{row.team}</a></td>
+            <td class="whitespace-nowrap px-4 py-4 font-medium">{row.teamHref ? <a href={row.teamHref} class="!no-underline">{row.team}</a> : row.team}</td>
             <td class="px-4 py-4">{row.pos}</td>
             <td class="py-4 pl-4 pr-6 text-muted" set:html={row.notes} />
           </tr>

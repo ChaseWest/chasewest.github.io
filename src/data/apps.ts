@@ -5,8 +5,6 @@
  * src/lib/appstore.ts), so the daily build keeps them current. The `fallback`
  * values are what the App Store showed on 2026-12-10 and are used only if that
  * request fails. Google Play has no public API, so Android ratings aren't shown.
- *
- * Sunsetting and unmaintained apps are left out on purpose.
  */
 export type AppGroup = 'Betting' | 'Fantasy' | 'At Yahoo';
 
@@ -19,7 +17,7 @@ export interface AppEntry {
   /** Google Play package name, when there's an Android app. */
   android?: string;
   site?: string;
-  /** Id of a post about this app (its file name in src/content/posts); the card links to it. */
+  /** Id of a post about this app (its file name in src/content/posts); its case study on the home page links to it. */
   post?: string;
   featured?: boolean;
   fallback: { rating: number; count: number };

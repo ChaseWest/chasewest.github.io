@@ -3,9 +3,8 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /**
- * Blog posts. Drafts live in the Obsidian vault until approved; a post is
- * copied here only with `status: approved`. `date` is the publish date: the
- * daily scheduled build publishes a post once its date has arrived.
+ * Blog posts. `date` is the publish date: the daily scheduled build publishes
+ * a post once its date has arrived.
  *
  * `month` (YYYY-MM) marks a post written later about that month's work. Such
  * posts show the month instead of a day (see `postLabel` in lib/posts.ts);
@@ -25,6 +24,8 @@ const posts = defineCollection({
     tags: z.array(z.string()).default([]),
     /** Posts that tell one story across several, listed together at the end of each. Names in lib/posts.ts. */
     series: z.enum(['platform']).optional(),
+    /** Shown under "Start here" on the home page, lowest first. */
+    pinned: z.number().optional(),
     draft: z.boolean().default(false),
   }),
 });
@@ -33,7 +34,7 @@ const posts = defineCollection({
  * Playground: things Chase builds for fun or to learn. One file per project in
  * src/content/playground/. Plain notes are .md; a project with a live demo is
  * .mdx and imports an Astro component from src/components/playground/ (see
- * the draft odds-converter.mdx for the pattern; MDX can't hold an inline
+ * dice-odds.mdx for the pattern; MDX can't hold an inline
  * <script> with braces). Drafts show only in dev and
  * `npm run build:drafts`, the same as posts.
  */

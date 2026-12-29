@@ -13,8 +13,10 @@ npm run build    # static output in dist/
 
 ## Content
 
-- Posts: `src/content/posts/*.mdx`. Frontmatter: `title`, `description`, `date` (the publish date), optional `tags`, `updated`, `draft`.
-- Pages: `src/pages/now.mdx`, `uses.mdx`, `about.mdx`. The Now page's frontmatter also feeds the Now card on the home page.
+- Posts: `src/content/posts/*.mdx`. Frontmatter: `title`, `description`, `date` (the publish date), optional `tags`, `updated`, `draft`, `pinned` (listed first on the home page, lowest number first).
+- Playground: one file per project in `src/content/playground/`. Projects with a live demo are `.mdx` and import a component from `src/components/playground/`.
+- About: `src/pages/about.mdx`. Resume: `src/pages/resume.astro`, which also prints as a two-page PDF.
+- Career, apps and the home page's stats: `src/data/`.
 
 ## Deploy
 

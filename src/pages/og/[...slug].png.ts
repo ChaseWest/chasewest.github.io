@@ -10,11 +10,11 @@ import { renderOgImage, type OgCard } from '../../lib/og';
  */
 export async function getStaticPaths() {
   const pages: { slug: string; card: OgCard }[] = [
-    { slug: 'index', card: { title: SITE.title, eyebrow: 'Engineering leader', description: SITE.description } },
+    { slug: 'index', card: { title: SITE.title, eyebrow: SITE.role, description: SITE.description } },
     { slug: 'writing', card: { title: 'Writing', eyebrow: SITE.title, description: 'Posts about leading engineering teams, shipping consumer products and using AI across the whole development cycle.' } },
     { slug: 'playground', card: { title: 'Playground', eyebrow: SITE.title, description: 'Things I build to play around and learn. Some ship, some stay experiments.' } },
     { slug: 'about', card: { title: 'About', eyebrow: SITE.title, description: 'How I ended up in sports, how I lead, and what I do outside work.' } },
-    { slug: 'resume', card: { title: 'Resume', eyebrow: SITE.title, description: 'Engineering leadership across the full development lifecycle in sports betting, fantasy and media.' } },
+    { slug: 'resume', card: { title: 'Resume', eyebrow: SITE.title, description: 'Director of Engineering, leading teams that ship consumer products from planning to production.' } },
   ];
   const posts = (await getPublishedPosts()).map((post) => ({
     slug: `writing/${post.id}`,

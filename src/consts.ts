@@ -1,7 +1,9 @@
 export const SITE = {
   title: 'Chase West',
+  /** The one title used everywhere on the site. */
+  role: 'Director of Engineering',
   description:
-    'Chase West leads engineering for sports betting and media brands at Better Collective, from planning to production.',
+    'Chase West is a Director of Engineering at Better Collective, leading teams that ship consumer products from planning to production.',
   author: 'Chase West',
   locale: 'en-US',
 };
@@ -31,7 +33,6 @@ export const PRODUCTS = {
   yahooFantasy: 'https://football.fantasysports.yahoo.com',
   jockeyClub: 'https://www.jockeyclub.com',
   intellisurvey: 'https://www.intellisurvey.com',
-  ukComm: 'https://ci.uky.edu',
   gifshot: 'https://www.npmjs.com/package/gifshot',
   cronshot: 'https://github.com/YahooArchive/cronshot',
 };

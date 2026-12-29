@@ -28,14 +28,12 @@ const roles = [...career].reverse().map((c) => {
   const [from, to] = parse(c.seasons);
   return { ...c, from, to, current: c.seasons.endsWith('–') };
 });
-const teams: { team: string; href: string; roles: typeof roles }[] = [];
+const teams: { team: string; href?: string; roles: typeof roles }[] = [];
 for (const r of roles) {
   const row = teams.find((t) => t.team === r.team);
   if (row) row.roles.push(r);
   else teams.push({ team: r.team, href: r.teamHref, roles: [r] });
 }
-/** Shorter row labels so they fit on phones. */
-const short: Record<string, string> = { 'University of Kentucky': 'Univ. of Kentucky' };
 const pct = (y: number) => ((y - firstYear) / span) * 100;
 const ticks: number[] = [];
 for (let y = Math.ceil(firstYear / 5) * 5; y <= end; y += 5) ticks.push(y);
@@ -47,7 +45,7 @@ const years = (r: (typeof roles)[number]) => (r.current ? `${r.from} to now` : `
     {
       teams.map((t) => (
         <li class="grid grid-cols-[8.5rem_1fr] items-center gap-3 sm:grid-cols-[10rem_1fr]">
-          <a href={t.href} class="truncate text-sm hover:text-accent" title={t.team}>{short[t.team] ?? t.team}</a>
+          {t.href ? <a href={t.href} class="truncate text-sm hover:text-accent" title={t.team}>{t.team}</a> : <span class="truncate text-sm">{t.team}</span>}
           <div class="relative h-5">
             {ticks.map((y) => (
               <span class="absolute inset-y-0 w-px bg-border" style={`left:${pct(y)}%`} aria-hidden="true" />

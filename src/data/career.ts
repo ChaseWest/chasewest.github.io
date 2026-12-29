@@ -1,17 +1,22 @@
 import { PRODUCTS } from '../consts';
 
-/**
- * Career, newest first. Every number anywhere on the site must be public or a
- * "Use" row in the vault's resume/metrics note. `notes` is trusted HTML (links only).
- */
+/** Career, newest first. `notes` is trusted HTML (links only). */
 const a = (href: string, text: string) => `<a href="${href}">${text}</a>`;
 
-export const career = [
+export interface CareerRow {
+  seasons: string;
+  team: string;
+  teamHref?: string;
+  pos: string;
+  notes: string;
+}
+
+export const career: CareerRow[] = [
   {
     seasons: '2026–',
     team: 'Better Collective',
     teamHref: PRODUCTS.betterCollective,
-    pos: 'Director, Betting Services',
+    pos: 'Director of Engineering, Betting Services',
     notes: `Rebuilt ${a(PRODUCTS.actionNetworkIos, 'Action Network')} on Expo, launched ${a(PRODUCTS.playbookIos, 'Playbook')}, shipped Prediction Pro in four weeks`,
   },
   {
@@ -58,24 +63,24 @@ export const career = [
   },
   {
     seasons: '2007–10',
-    team: 'University of Kentucky',
-    teamHref: PRODUCTS.ukComm,
+    team: 'University IT',
     pos: 'IT and Development',
-    notes: 'IT for the Department of Communication, and Palm PDA software for research in South Africa',
+    notes: 'IT for a university department, and Palm PDA software for research in South Africa',
   },
-] as const;
+];
 
-/** First job in tech: IT and development at the University of Kentucky. */
+/** First job in tech: IT and development for a university department. */
 export const firstYear = 2007;
 export const currentSeason = new Date().getFullYear() - firstYear + 1;
-export const yearsInTech = new Date().getFullYear() - firstYear;
+/** Full years in consumer tech, counted from The Jockey Club in November 2011. */
+export const consumerYears = Math.floor((Date.now() - Date.UTC(2011, 10, 1)) / (365.25 * 86_400_000));
 /** Action Network became part of Better Collective in 2021: one team, not two. */
 const sameTeam: Record<string, string> = { 'Action Network': 'Better Collective' };
 export const teams = new Set(career.map((c) => sameTeam[c.team] ?? c.team)).size;
 
 /** Headline stat line, scoreboard style. `href` links the number to its public source. */
 export const statLine: { abbr: string; value: string; label: string; href?: string }[] = [
-  { abbr: 'YRS', value: String(yearsInTech), label: `Years in tech, since ${firstYear}` },
+  { abbr: 'AI%', value: '55%', label: 'Merged pull requests that were AI co-authored, Action Network app, October to December 2026' },
   { abbr: 'PRD', value: '30+', label: 'Consumer products across platforms' },
   // Value and link are filled from the App Store at build time (Scorebug.astro).
   { abbr: 'RTG', value: '4.8', label: 'Action Network on the App Store' },

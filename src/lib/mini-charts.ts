@@ -1,14 +1,10 @@
 /**
- * Small server-rendered SVG charts, shared by the resume box score and posts.
- * Every value is a "Use" row in the vault's career/resume/metrics note, and only
- * in the form cleared there: ratings, percentages and multiples, never counts.
- *   Google Play rating: 2.96 (Jan 2026), 2.93 (Jun 2026), 4.66 (Dec 27); the new app shipped Aug 31.
- *   BetSync links per month vs the May-Aug average: Sep ~39x, Oct ~23x, Nov ~17x, Dec ~14x on pace.
- *   AI co-authored share of merged PRs: Aug 29%, Oct-Dec 55%.
+ * Small server-rendered SVG charts, used in posts.
+ * They show public ratings and percentages only, never counts.
  * One series per chart, so no legends: the title names it. "Before" bars are gray.
  *
  * Text is set in viewBox units, so `W` should be close to the width the chart
- * renders at: about 240 in the resume's row of three, about 600 in a post.
+ * renders at: about 600 in a post.
  */
 export interface Dims {
   W: number;
@@ -41,7 +37,6 @@ interface BarSpec {
   labels: number[];
   off?: number[];
   tips: string[];
-  ref?: { v: number; label: string };
 }
 
 function bars(d: Dims, s: BarSpec): string {
@@ -61,11 +56,6 @@ function bars(d: Dims, s: BarSpec): string {
     out += `<text x="${x + bw / 2}" y="${d.H - 7}" text-anchor="middle" font-size="11" fill="var(--muted)">${s.cats[i]}</text>`;
     out += `<rect x="${P.l + i * step}" y="${P.t}" width="${step}" height="${ih}" fill="transparent" data-tip="${esc(s.tips[i])}"/>`;
   });
-  if (s.ref) {
-    const ry = y(s.ref.v);
-    out += `<line x1="${P.l}" x2="${d.W - P.r}" y1="${ry}" y2="${ry}" stroke="var(--fg)" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>`;
-    out += `<text x="${P.l + 4}" y="${ry - 4}" text-anchor="start" font-size="10" fill="var(--muted)">${s.ref.label}</text>`;
-  }
   out += `<line x1="${P.l}" x2="${d.W - P.r}" y1="${P.t + ih}" y2="${P.t + ih}" stroke="var(--muted)"/>`;
   return out;
 }
@@ -103,7 +93,7 @@ export interface MiniChart {
   row: [string, string, string];
 }
 
-export type ChartName = 'play-rating' | 'sportsbook-links' | 'ai-share';
+export type ChartName = 'play-rating' | 'ai-share';
 
 export function miniChart(name: ChartName, d: Dims): MiniChart {
   switch (name) {
@@ -114,24 +104,6 @@ export function miniChart(name: ChartName, d: Dims): MiniChart {
         svg: playRating(d),
         label: 'Google Play rating: about 2.9 in the first half of 2026, 4.7 in December after the rebuilt app shipped.',
         row: ['Google Play rating', 'January / June / December 2026', '3.0 / 2.9 / 4.7'],
-      };
-    case 'sportsbook-links':
-      return {
-        title: 'Sportsbook links',
-        caption: 'Links each month as a multiple of the May to August average. December is on pace.',
-        svg: bars(d, {
-          cats: ['Before', 'Sep', 'Oct', 'Nov', 'Dec'],
-          vals: [1, 39, 23, 17, 14],
-          max: 40,
-          ticks: [0, 20, 40],
-          fmt: (v) => `${v}x`,
-          labels: [0, 1, 4],
-          off: [0],
-          ref: { v: 10, label: '10x' },
-          tips: ['May to August average: the 1x baseline', 'September: about 39x', 'October: about 23x', 'November: about 17x', 'December, on pace: about 14x'],
-        }),
-        label: 'Sportsbook links per month after launch, as a multiple of the pre-launch average: about 39x in September, 23x in October, 17x in November and 14x in December.',
-        row: ['Sportsbook links vs pre-launch', 'Sep / Oct / Nov / Dec (pace)', '39x / 23x / 17x / 14x'],
       };
     case 'ai-share':
       return {

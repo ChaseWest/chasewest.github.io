@@ -9,8 +9,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://chasewest.github.io',
 
-  // Keep Astro's and Vite's caches out of node_modules: Conductor's check
-  // sandbox blocks writes there, so a cache in node_modules breaks `astro build`.
+  // Keep Astro's and Vite's caches out of node_modules, so builds work where it's read-only.
   cacheDir: './.cache/astro',
 
   integrations: [mdx(), sitemap()],

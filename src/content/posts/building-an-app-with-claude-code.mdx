@@ -3,6 +3,7 @@ title: Rebuilding an app with Claude Code
 description: Weeks of documenting the old app, a repo set up for agents from the first commit, and what went right and wrong once the whole team built that way.
 date: 2026-06-01
 month: 2026-06
+pinned: 1
 tags: [AI, Mobile, Expo, Code review, Engineering leadership]
 ---
 
@@ -40,7 +41,7 @@ In June the team added a shared PR review skill that checks every change against
 
 One thing we noticed early: when Claude didn't know how to solve something, it forced a solution anyway. That led to over-engineering in a few areas, including an adapter pattern we later removed.
 
-Once the whole team was on it, the problems got more varied. In the team's own words from our first architecture sync in July: "Duplicate functions are pretty common." PRs got big, and one request to consolidate a few things came back as a much larger refactor than anyone expected. The agent sometimes stopped at "good enough."
+Once the whole team was on it, the problems got more varied. Duplicate functions were common. PRs got big, and one request to consolidate a few things came back as a much larger refactor than anyone expected. The agent sometimes stopped at "good enough."
 
 The worst PRs were the ones where the AI forced a fix in the wrong part of the stack, like working around a backend problem in the app instead of fixing it at the source.
 
