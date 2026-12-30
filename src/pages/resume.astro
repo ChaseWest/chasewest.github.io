@@ -38,7 +38,7 @@ const roles: Role[] = [
     summary:
       'Lead engineering for Better Collective’s betting, fantasy and sports media brands across the full development lifecycle: 30+ consumer products, built by engineering managers and engineers across the US, Europe and Latin America, in close partnership with backend and data teams.',
     bullets: [
-      'Moved the team to an AI-driven development lifecycle, from planning and tickets through code, review, testing and release, with shared Claude Code skills and agent guides in the codebase. Over half of the main app’s merged pull requests are now AI co-authored, about double the summer rate.',
+      'Moved the team to an AI-driven development lifecycle, from planning and tickets through code, review, testing and release, with shared agent skills and guides built into the codebase. Over half of the main app’s merged pull requests are now AI co-authored, about double the summer rate.',
       `Rebuilt the ${a(an.iosUrl, 'Action Network app')} on Expo and shipped v7.0 on schedule, then moved to a two-week release train (7.1 to 7.4 in about nine weeks) with 99.9%+ crash-free sessions and under 0.2% of merged changes reverted. Rated ${an.stars} on the App Store from ${an.ratings} ratings; the Google Play rating went from 2.9 to 4.7.`,
       'Brought BetSync into the rebuilt app at launch: every month since, sportsbook links have run at more than 10x the monthly rate before launch, and two-thirds of the people who linked still use the app monthly.',
       `Took ${a(pb.iosUrl, 'Playbook')} from first commit to both app stores in about three months (rated ${pb.stars} on the App Store from ${pb.ratings} ratings), for a brand that has driven 100M+ bets across 8 operator integrations.`,
@@ -88,7 +88,7 @@ const roles: Role[] = [
     org: 'Yahoo',
     orgHref: PRODUCTS.yahooFantasy,
     bullets: [
-      `Built core parts of the ${a(PRODUCTS.yahooFantasy, 'Yahoo Fantasy Sports')} website, used by millions of players.`,
+      `Built core parts of the ${a(PRODUCTS.yahooFantasy, 'Yahoo Fantasy Sports')} website in JavaScript, Node.js and PHP, used by millions of players.`,
       'In early 2017, integrated React Native into the Yahoo Fantasy iOS and Android apps to bring the Survival and Pick’em games, which had no native versions, to mobile. One of Yahoo’s early uses of React Native.',
       `Co-authored ${a(PRODUCTS.gifshot, 'GifShot')}, an open-source JavaScript library for making animated GIFs, used across Yahoo engineering.`,
     ],
@@ -98,7 +98,7 @@ const roles: Role[] = [
     title: 'Software Engineer',
     org: 'The Jockey Club',
     orgHref: PRODUCTS.jockeyClub,
-    bullets: ['Built thoroughbred racing data systems used across the industry for race results, entries and wagering information.'],
+    bullets: ['Built thoroughbred racing data systems in Java and SQL, used across the industry for race results, entries and wagering information.'],
   },
   {
     years: '2010 - 2011',
@@ -125,14 +125,15 @@ const roles: Role[] = [
 
 const skills = [
   ['Leadership', 'Managing managers, distributed teams, hiring and mentoring, roadmaps across brands'],
-  ['Delivery', 'Planning and scoping, architecture, CI/CD, QA, release trains, production monitoring'],
-  ['Across the stack', 'React Native, Expo, React, TypeScript, over-the-air updates, API contracts with backend teams'],
-  ['AI-native delivery', 'Claude Code skills and agents, AI-assisted code review, agent guides in the codebase'],
-  ['Data', 'Firebase, AWS Athena, Grafana, product analytics'],
+  ['Languages', 'TypeScript, JavaScript, SQL, Java, PHP, Swift, Kotlin'],
+  ['Web and mobile', 'React, Next.js, React Native, Expo, iOS, Android'],
+  ['Backend and data', 'Node.js, REST APIs, PostgreSQL, Redis, AWS, Athena, Firebase, product analytics'],
+  ['Delivery and operations', 'CI/CD, GitHub Actions, CircleCI, Fastlane, Docker, Grafana, Crashlytics, QA, release management'],
+  ['AI', 'Agentic development workflows, shared agent skills and guides, AI-assisted code review'],
 ];
 
 const contact = [
-  ['chasewest.github.io', '/'],
+  ['chasewest.dev', '/'],
   ['github.com/ChaseWest', LINKS.github],
   ['linkedin.com/in/westchase', LINKS.linkedin],
 ];
