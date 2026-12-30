@@ -16,17 +16,21 @@ const nowYear = now.getFullYear() + now.getMonth() / 12;
 const end = Math.ceil(nowYear);
 const span = end - firstYear;
 
-/** '2018–21' -> [2018, 2021]; '2026–' -> [2026, now]. */
+/** '2018–21' -> [2018, 2021]; '2011' -> [2011, 2012]; '2026–' -> [2026, now]. */
 function parse(seasons: string): [number, number] {
   const [a, b] = seasons.split('–');
   const start = Number(a);
+  if (b === undefined) return [start, start + 1];
   if (!b) return [start, nowYear];
   return [start, b.length === 2 ? Number(String(start).slice(0, 2) + b) : Number(b)];
 }
 
 const roles = [...career].reverse().map((c) => {
-  const [from, to] = parse(c.seasons);
-  return { ...c, from, to, current: c.seasons.endsWith('–') };
+  const [first, last] = parse(c.seasons);
+  const [from, to] = c.at ?? [first, last];
+  const current = c.seasons.endsWith('–');
+  const years = current ? `${first} to now` : c.seasons.includes('–') ? `${first} to ${last}` : `${first}`;
+  return { ...c, from, to, current, years };
 });
 const teams: { team: string; href?: string; roles: typeof roles }[] = [];
 for (const r of roles) {
@@ -37,10 +41,9 @@ for (const r of roles) {
 const pct = (y: number) => ((y - firstYear) / span) * 100;
 const ticks: number[] = [];
 for (let y = Math.ceil(firstYear / 5) * 5; y <= end; y += 5) ticks.push(y);
-const years = (r: (typeof roles)[number]) => (r.current ? `${r.from} to now` : `${r.from} to ${r.to}`);
 ---
 
-<figure class:list={['career-tl', cls]} aria-label="Career by team, 2007 to now">
+<figure class:list={['career-tl', cls]} aria-label={`Career by team, ${firstYear} to now`}>
   <ol class="space-y-2.5">
     {
       teams.map((t) => (
@@ -54,9 +57,9 @@ const years = (r: (typeof roles)[number]) => (r.current ? `${r.from} to now` : `
               <span
                 class:list={['absolute inset-y-0.5 rounded-[4px] bg-accent', !r.current && 'opacity-80']}
                 style={`left:${pct(r.from)}%; width:calc(${pct(r.to) - pct(r.from)}% - 2px)`}
-                data-tip={`${r.team}: ${r.pos}, ${years(r)}`}
+                data-tip={`${r.team}: ${r.pos}, ${r.years}`}
                 tabindex="0"
-                aria-label={`${r.pos}, ${years(r)}`}
+                aria-label={`${r.pos}, ${r.years}`}
               >
                 {r.current && <span class="live-dot absolute -right-1 top-1/2 -translate-y-1/2" />}
               </span>

@@ -9,6 +9,8 @@ export interface CareerRow {
   teamHref?: string;
   pos: string;
   notes: string;
+  /** Exact start and end for the timeline, in decimal years, where whole years would leave a gap or overlap. */
+  at?: [number, number];
 }
 
 export const career: CareerRow[] = [
@@ -49,20 +51,23 @@ export const career: CareerRow[] = [
   },
   {
     seasons: '2011–14',
+    at: [2011.83, 2014],
     team: 'The Jockey Club',
     teamHref: PRODUCTS.jockeyClub,
     pos: 'Software Engineer',
     notes: 'Racing data systems for results, entries and wagering',
   },
   {
-    seasons: '2010–11',
+    seasons: '2011',
+    at: [2011, 2011.83],
     team: 'IntelliSurvey',
     teamHref: PRODUCTS.intellisurvey,
     pos: 'Project Manager',
     notes: 'Custom surveys for market research clients, including a car heatmap for J.D. Power',
   },
   {
-    seasons: '2007–10',
+    seasons: '2008–10',
+    at: [2008.5, 2011],
     team: 'University IT',
     pos: 'IT and Development',
     notes: 'IT for a university department, and Palm PDA software for research in South Africa',
@@ -70,7 +75,7 @@ export const career: CareerRow[] = [
 ];
 
 /** First job in tech: IT and development for a university department. */
-export const firstYear = 2007;
+export const firstYear = 2008;
 export const currentSeason = new Date().getFullYear() - firstYear + 1;
 /** Full years in consumer tech, counted from The Jockey Club in November 2011. */
 export const consumerYears = Math.floor((Date.now() - Date.UTC(2011, 10, 1)) / (365.25 * 86_400_000));
