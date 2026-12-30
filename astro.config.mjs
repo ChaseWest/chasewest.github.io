@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://chasewest.github.io',
+  site: 'https://chasewest.dev',
 
   // Keep Astro's and Vite's caches out of node_modules, so builds work where it's read-only.
   cacheDir: './.cache/astro',

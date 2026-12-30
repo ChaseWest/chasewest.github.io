@@ -98,7 +98,7 @@ export async function renderOgImage({ title, eyebrow, description }: OgCard): Pr
           fontSize: 24,
           color: '#9a9892',
         },
-        [h('div', {}, SITE.title), h('div', { color: '#ecebe8' }, 'chasewest.github.io')],
+        [h('div', {}, SITE.title), h('div', { color: '#ecebe8' }, 'chasewest.dev')],
       ),
     ],
   );
